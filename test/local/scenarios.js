@@ -268,6 +268,27 @@ export const scenarios = [
     },
   },
   {
+    id: 'datalabels-zoomed',
+    title: 'Data labels after zoom: points just outside the plot keep their labels outside',
+    // Zooms so the first and last labelled points sit 22px outside the plot.
+    zoomPastEdges: 22,
+    config: {
+      graph_span: '6h',
+      header: { show: true, title: 'Zoomed, labels at the edge' },
+      series: [
+        {
+          entity: P,
+          name: 'Power',
+          unit: 'mW',
+          transform: 'return x * 1000;',
+          float_precision: 0,
+          group_by: { duration: '1h', func: 'avg' },
+          show: { datalabels: true },
+        },
+      ],
+    },
+  },
+  {
     id: 'fix-5040-first-bar',
     title: '#5040: first column missing or cropped',
     config: {

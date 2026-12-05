@@ -1,3 +1,10 @@
+## [2.2.7](https://github.com/darek-margas/apexcharts-card/compare/v2.2.6...v2.2.7) (2026-12-05)
+
+### Bug Fixes
+
+* after zoom or pan, data labels of points just outside the plot were pulled into view; the edge alignment from 2.2.6 now only applies to points inside the plot (vendored patch)
+* bubble chart labels are no longer affected by the edge alignment, and labels too short to reach an edge are not measured twice (vendored patch)
+
 ## [2.2.6](https://github.com/darek-margas/apexcharts-card/compare/v2.2.5...v2.2.6) (2026-12-05)
 
 ### Bug Fixes

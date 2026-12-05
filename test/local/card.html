@@ -124,9 +124,31 @@
         card.hass = hass;
         if (s.width) card.style.cssText = `display:block;width:${s.width}px`;
         root.append(card);
-        cards.push(card);
+        // A zoomed card gets no further hass updates: a redraw resets the zoom.
+        if (s.zoomPastEdges) zoomPastEdges(card, s.zoomPastEdges);
+        else cards.push(card);
       }
       window.__cards = cards;
+
+      // Once the chart has data, zoom in so that the second and the third-last
+      // points of the first series end up `px` pixels outside the plot.
+      async function zoomPastEdges(card, px) {
+        for (let i = 0; i < 100; i++) {
+          await new Promise((r) => setTimeout(r, 100));
+          const g = card._apexChart?.w?.globals;
+          const pts = g?.seriesX?.[0];
+          if (!pts || pts.length < 5 || !g.gridWidth) continue;
+          // The card redraws once more shortly after its first data load. Let that pass.
+          await new Promise((r) => setTimeout(r, 3000));
+          const g2 = card._apexChart.w.globals;
+          const pts2 = g2.seriesX[0];
+          const perPx = (g2.maxX - g2.minX) / g2.gridWidth;
+          card._apexChart.zoomX(pts2[1] + px * perPx * 0.8, pts2[pts2.length - 3] - px * perPx * 0.8);
+          card.dataset.zoomed = '1';
+          return;
+        }
+        window.__report('zoomPastEdges: chart never got data');
+      }
     </script>
   </body>
 </html>

@@ -29,11 +29,13 @@ The source is not run through Babel, matching how the precompiled npm build was 
 
 Each change is marked with an `apexcharts-card:` comment in the source.
 
-- `src/modules/DataLabels.js`, `drawDataLabel`: a point label (line, area, scatter) that would run past the left or right edge of the plot is anchored to that edge (`text-anchor` `start` or `end`) instead of centred. Covers ApexCharts #5036 (last label clipped). 5.3.3 only handles the right edge. Test: `fix-5036-last-datalabel`.
+- `src/modules/DataLabels.js`, `drawDataLabel`: when a point label (line, area, scatter) would run past the left or right edge of the plot, it is anchored at its point (`text-anchor` `start` or `end`) so it extends inwards instead of being centred. Covers ApexCharts #5036 (last label clipped). 5.3.3 only handles the right edge. This applies only to points inside the plot: after zoom or pan, points just outside it keep their centred labels, which stay out of view. Bubble charts are excluded. A label is only measured when it is long enough to reach an edge. Tests: `fix-5036-last-datalabel`, `datalabels-zoomed`.
 - `src/modules/Toolbar.js`: the pan and selection-zoom buttons are no longer hidden on touch devices. 4.7.0 gave them `opacity: 0` but left them clickable, while touch panning and selection already worked. Test: `fix-touch-toolbar` in mobile emulation.
 
 ## Known differences from 5.3.3
 
 5.3.3 is what the upstream card 2.2.4 release shipped. Checked with the `fix-*` scenarios on the test page (`npm run test:local`).
 
-None open. The two found (#5036 and the touch toolbar) are patched above. First column at the left edge (#5040), trimmed x-axis labels on a narrow card (#4964), y-axis ticks on a 0..3 integer range and null values in grouped columns render the same as 5.3.3.
+None known. The two found (#5036 and the touch toolbar) are patched above.
+
+The scenarios for #5040 (first column), #4964 (trimmed x-axis labels), y-axis ticks on a 0..3 integer range and null values in grouped columns show no difference from 5.3.3. They were written from the issue descriptions, not from the original reproductions, so they show these configs render the same, not that 4.7.0 is free of those bugs.

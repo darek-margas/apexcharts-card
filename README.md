@@ -78,7 +78,7 @@ However, some things might be broken :grin:
 ## Differences from upstream
 
 - **ApexCharts 4.7.0 instead of 5.x.** The upstream 2.2.4 release bundled ApexCharts 5.3.3. Nothing the card configures needed 5.x: a test page renders the same set of configs with both builds and they match. `apex_config` passes options straight to ApexCharts, so options added after 4.7.0 have no effect. The ApexCharts documentation is not versioned and describes the current release.
-- **Edge data labels stay inside the plot.** With `show: datalabels`, the labels on the first and last point of a line, area or scatter chart are aligned to the edge instead of being clipped. 5.3.3 only did this on the right.
+- **Edge data labels stay inside the plot.** With `show: datalabels`, a label on a point at the left or right edge of a line, area or scatter chart extends inwards from its point instead of being clipped. 5.3.3 only did this on the right.
 - **Pan and selection-zoom buttons show on touch devices.** 4.7.0 hid them on phones and tablets while leaving them tappable. This only matters with the toolbar enabled through `apex_config`.
 
 Unreleased work from upstream's `dev` branch is not included.
@@ -119,7 +119,7 @@ If you configure Lovelace via YAML, add a reference to `apexcharts-card.js` insi
 
 ```yaml
 resources:
-  - url: /local/apexcharts-card.js?v=2.2.6
+  - url: /local/apexcharts-card.js?v=2.2.7
     type: module
 ```
 
@@ -1118,5 +1118,7 @@ npm run test:local   # side-by-side test page on http://localhost:5050/test/loca
 ```
 
 The test page renders a set of card configs against a fake Home Assistant with deterministic data. It puts the local `dist/` build next to a reference build: by default the upstream v2.2.4 release, which you download into `test/local/upstream/apexcharts-card.js` (that folder is gitignored). `?right=<name>` compares against any other build saved there as `<name>.js`, and `?s=<id>` shows a single scenario. Scenarios are in `test/local/scenarios.js`.
+
+The **Compare** button checks every row and writes the result under its title: texts, colours, toolbar buttons, data label positions and path coordinates. Before a release, compare against the previous release's build and expect only the rows you meant to change.
 
 Changes to the vendored ApexCharts are listed in [`vendor/apexcharts/VENDOR.md`](vendor/apexcharts/VENDOR.md).

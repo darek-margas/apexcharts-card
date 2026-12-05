@@ -61,6 +61,18 @@
         display: block;
         background: #fafafa;
       }
+      .cmp {
+        display: block;
+        margin-top: 6px;
+        font: 11px monospace;
+        font-weight: 400;
+      }
+      .cmp.same {
+        color: #2e7d32;
+      }
+      .cmp.diff {
+        color: #b00020;
+      }
       .errs {
         font: 11px monospace;
         color: #b00020;
@@ -77,6 +89,7 @@
       <strong>apexcharts-card</strong>
       <span id="legend">left: this fork (dist/, ApexCharts 4.7.0) · right: upstream v2.2.4 release (ApexCharts 5.x)</span>
       <label>card width <input id="width" type="number" value="500" step="50" style="width: 70px" /> px</label>
+      <button id="compare">Compare</button>
       <span id="summary"></span>
     </header>
     <table>
@@ -132,6 +145,70 @@
             document.getElementById('summary').textContent = `${errors} error(s)`;
           }
         }
+      });
+
+      // What a chart drew, reduced to things that can be compared between builds.
+      function snapshot(frame) {
+        const sr = frame.contentDocument?.querySelector('apexcharts-card')?.shadowRoot;
+        const svgs = sr ? [...sr.querySelectorAll('svg.apexcharts-svg')] : [];
+        if (!svgs.length) return null;
+        const all = (sel) => svgs.flatMap((s) => [...s.querySelectorAll(sel)]);
+        // Pie, donut and radialBar have no grid: measure against the SVG instead.
+        const grid = (svgs[0].querySelector('.apexcharts-grid') || svgs[0]).getBoundingClientRect();
+        return {
+          texts: all('text').map((t) => t.textContent).join('|'),
+          colours: all('.apexcharts-series path').map((p) => p.getAttribute('fill')?.replace(/\d+\)$/, ')') + '/' + p.getAttribute('stroke')).join(','),
+          // Data labels: text, anchor and where the box sits relative to the plot.
+          labels: all('.apexcharts-datalabels text')
+            .filter((t) => t.textContent)
+            .map((t) => {
+              const b = t.getBoundingClientRect();
+              return `${t.textContent} ${t.getAttribute('text-anchor')} [${Math.round(b.left - grid.left)}..${Math.round(b.right - grid.left)}]`;
+            }),
+          coords: all('.apexcharts-series path, .apexcharts-series circle').map(
+            (p) => (p.getAttribute('d') || p.getAttribute('cx') + ' ' + p.getAttribute('cy')).match(/-?\d+(\.\d+)?(e-?\d+)?/g) || [],
+          ),
+          toolbar: [...sr.querySelectorAll('.apexcharts-toolbar > div')]
+            .map((d) => d.className.replace(/apexcharts-| apexcharts-selected/g, '') + (getComputedStyle(d).opacity === '0' ? ':hidden' : ''))
+            .join(','),
+        };
+      }
+
+      // Compare the two builds in every row and write the verdict under the row title.
+      function compare() {
+        let diffs = 0;
+        for (const tr of rows.children) {
+          const [a, b] = [...tr.querySelectorAll('iframe')].map(snapshot);
+          const out = tr.querySelector('.cmp') || tr.querySelector('th').appendChild(document.createElement('span'));
+          const found = [];
+          if (!a || !b) found.push('not rendered');
+          else {
+            if (a.texts !== b.texts) found.push('texts');
+            if (a.colours !== b.colours) found.push('colours');
+            if (a.toolbar !== b.toolbar) found.push(`toolbar: ${a.toolbar} vs ${b.toolbar}`);
+            a.labels.forEach((l, i) => l !== b.labels[i] && found.push(`label: ${l} vs ${b.labels[i]}`));
+            let max = 0;
+            a.coords.forEach((na, i) => {
+              const nb = b.coords[i] || [];
+              if (na.length !== nb.length) max = Infinity;
+              else na.forEach((n, k) => (max = Math.max(max, Math.abs(n - nb[k]))));
+            });
+            // Charts ending at "now" move by a few thousandths of a pixel between loads.
+            if (a.coords.length !== b.coords.length || max > 0.05) found.push(`paths differ (max ${max.toFixed(2)}px)`);
+          }
+          out.className = 'cmp ' + (found.length ? 'diff' : 'same');
+          out.textContent = found.length ? found.join('\n') : 'same';
+          if (found.length) diffs++;
+        }
+        document.getElementById('summary').textContent = `${diffs} of ${rows.children.length} rows differ` + (errors ? `, ${errors} error(s)` : '');
+        return diffs;
+      }
+      window.compare = compare;
+      document.getElementById('compare').addEventListener('click', () => {
+        // Lazy frames below the fold have not loaded yet: load them, then compare.
+        document.querySelectorAll('iframe').forEach((f) => (f.loading = 'eager'));
+        document.getElementById('summary').textContent = 'loading all rows…';
+        setTimeout(compare, 12000);
       });
 
       document.getElementById('width').addEventListener('change', (e) => {

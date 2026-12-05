@@ -163,20 +163,40 @@ class DataLabels {
           }
         }
 
-        // apexcharts-card: a centred label on a point at the edge of the plot
-        // runs past it and gets clipped. Anchor it to the edge instead, on both
-        // sides.
-        if (!w.globals.isSlopeChart && textAnchor === 'middle' && text) {
-          const halfWidth =
-            graphics.getTextRects(
-              text,
-              dataLabelsConfig.style.fontSize,
-              dataLabelsConfig.style.fontFamily
-            ).width / 2
-          if (x + halfWidth > w.globals.gridWidth) {
-            textAnchor = 'end'
-          } else if (x - halfWidth < 0) {
-            textAnchor = 'start'
+        // apexcharts-card: a centred label on a point close to the left or
+        // right edge of the plot runs past the edge and gets clipped. Anchor
+        // it at the point so it extends inwards instead.
+        // Only for points inside the plot: after zoom or pan, points sit just
+        // outside it and their labels must stay out of view with them.
+        // Not for bubbles, whose labels are centred in the bubble.
+        const gridWidth = w.globals.gridWidth
+        if (
+          !w.globals.isSlopeChart &&
+          w.config.chart.type !== 'bubble' &&
+          textAnchor === 'middle' &&
+          text &&
+          x >= -1 &&
+          x <= gridWidth + 1
+        ) {
+          // No glyph is wider than the font size, so this bounds the label
+          // width without measuring. Only labels that could reach an edge get
+          // measured.
+          const fontSizePx = parseInt(dataLabelsConfig.style.fontSize, 10) || 12
+          const chars = (Array.isArray(text) ? text.join(' ') : String(text))
+            .length
+          const maxHalfWidth = (chars * fontSizePx) / 2
+          if (x - maxHalfWidth < 0 || x + maxHalfWidth > gridWidth) {
+            const halfWidth =
+              graphics.getTextRects(
+                text,
+                dataLabelsConfig.style.fontSize,
+                dataLabelsConfig.style.fontFamily
+              ).width / 2
+            if (x + halfWidth > gridWidth) {
+              textAnchor = 'end'
+            } else if (x - halfWidth < 0) {
+              textAnchor = 'start'
+            }
           }
         }
 
