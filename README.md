@@ -1,25 +1,22 @@
 > [!NOTE]
 > This is a fork of [RomRider/apexcharts-card](https://github.com/RomRider/apexcharts-card), which was archived in December 2026 after ApexCharts.js moved to a paid OEM licence from version 5.0.0.
 >
-> This fork builds against ApexCharts **4.7.0**, the last release under the MIT licence. The library source is vendored in [`vendor/apexcharts`](vendor/apexcharts/VENDOR.md) and built with the card. The card code is otherwise unchanged from upstream 2.2.4. Rendering was compared against the upstream 2.2.4 release (ApexCharts 5.x) with a local test page (`npm run test:local`) and matched across all chart types and the main options.
->
-> Install it in HACS as a custom repository (type: Dashboard): `darek-margas/apexcharts-card`. Remove the RomRider version first: both register the same `apexcharts-card` element.
+> It builds against ApexCharts **4.7.0**, the last MIT release, vendored in [`vendor/apexcharts`](vendor/apexcharts/VENDOR.md) with two small patches. Card configs written for upstream 2.2.x work unchanged. See [Differences from upstream](#differences-from-upstream).
 
-[![License](https://img.shields.io/github/license/RomRider/apexcharts-card.svg)](LICENSE)
-[![HACS Supported](https://img.shields.io/badge/HACS-Supported-green.svg)](https://github.com/custom-components/hacs)
-![Downloads](https://img.shields.io/github/downloads/RomRider/apexcharts-card/total)
-![GitHub Activity](https://img.shields.io/github/commit-activity/y/RomRider/apexcharts-card.svg?label=commits)
-[![Stable](https://img.shields.io/github/release/RomRider/apexcharts-card.svg)](https://github.com/RomRider/apexcharts-card/releases/latest)
-[![Beta](https://img.shields.io/github/package-json/v/RomRider/apexcharts-card/dev?label=release%40dev)](https://github.com/RomRider/apexcharts-card/releases)
+[![License](https://img.shields.io/github/license/darek-margas/apexcharts-card.svg)](LICENSE)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
+[![Release](https://img.shields.io/github/release/darek-margas/apexcharts-card.svg)](https://github.com/darek-margas/apexcharts-card/releases/latest)
 [![Community Forum](https://img.shields.io/badge/community-forum-brightgreen.svg)](https://community.home-assistant.io/t/apexcharts-card-a-highly-customizable-graph-card/272877)
 
-# ApexCharts Card by [@RomRider](https://github.com/RomRider) <!-- omit in toc -->
+# ApexCharts Card <!-- omit in toc -->
 
-![Header](https://github.com/RomRider/apexcharts-card/raw/master/docs/Header.png)
+Originally written by [@RomRider](https://github.com/RomRider).
+
+![Header](docs/Header.png)
 
 This is a highly customizable graph card for [Home-Assistant](https://www.home-assistant.io)'s Lovelace UI.<br/>
 
-It is based on [ApexCharts.js](https://apexcharts.com) and offers most of the features of the library.
+It is based on [ApexCharts.js](https://apexcharts.com) 4.7.0 and offers most of the features of the library.
 
 It is also inspired by the great [`mini-graph-card`](https://github.com/kalkih/mini-graph-card) by [@kalkih](https://github.com/kalkih)
 
@@ -28,6 +25,7 @@ However, some things might be broken :grin:
 
 ## Table of Content <!-- omit in toc -->
 
+- [Differences from upstream](#differences-from-upstream)
 - [Installation](#installation)
   - [HACS (recommended)](#hacs-recommended)
   - [Manual install](#manual-install)
@@ -76,16 +74,29 @@ However, some things might be broken :grin:
   - [Use apexcharts-card with auto-entities](#use-apexcharts-card-with-auto-entities)
   - [Change the height of the graph](#change-the-height-of-the-graph)
 
+## Differences from upstream
+
+- **ApexCharts 4.7.0 instead of 5.x.** The upstream 2.2.4 release bundled ApexCharts 5.3.3. Nothing the card configures needed 5.x: a test page renders the same set of configs with both builds and they match. `apex_config` passes options straight to ApexCharts, so options added after 4.7.0 have no effect. The ApexCharts documentation is not versioned and describes the current release.
+- **Edge data labels stay inside the plot.** With `show: datalabels`, the labels on the first and last point of a line, area or scatter chart are aligned to the edge instead of being clipped. 5.3.3 only did this on the right.
+- **Pan and selection-zoom buttons show on touch devices.** 4.7.0 hid them on phones and tablets while leaving them tappable. This only matters with the toolbar enabled through `apex_config`.
+
+Unreleased work from upstream's `dev` branch is not included.
+
 ## Installation
 
 ### HACS (recommended)
 
-This card is available in [HACS](https://hacs.xyz/) (Home Assistant Community Store).
-<small>_HACS is a third-party community store and is not included in Home Assistant out of the box._</small>
+This fork is not in the default [HACS](https://hacs.xyz/) store. Add it as a custom repository:
+
+1. If you have `RomRider/apexcharts-card` installed, remove it first. Both versions register the same `apexcharts-card` element, and loading two of them throws an error.
+2. In HACS, open the menu, choose **Custom repositories**, enter `darek-margas/apexcharts-card` and pick the type **Dashboard**.
+3. Install **apexcharts-card** and reload the browser (on the companion app, clear the frontend cache).
+
+Your existing card configs keep working: the card type is still `custom:apexcharts-card`.
 
 ### Manual install
 
-1. Download and copy `apexcharts-card.js` from the [latest release](https://github.com/RomRider/apexcharts-card/releases/latest) into your `config/www` directory.
+1. Download and copy `apexcharts-card.js` from the [latest release](https://github.com/darek-margas/apexcharts-card/releases/latest) into your `config/www` directory.
 
 2. Add the resource reference as described below.
 
@@ -96,7 +107,7 @@ This card is available in [HACS](https://hacs.xyz/) (Home Assistant Community St
 2. Grab `apexcharts-card.js`:
 
 ```
-$ wget https://github.com/RomRider/apexcharts-card/releases/download/v2.2.4/apexcharts-card.js
+$ wget https://github.com/darek-margas/apexcharts-card/releases/latest/download/apexcharts-card.js
 ```
 
 3. Add the resource reference as described below.
@@ -107,7 +118,7 @@ If you configure Lovelace via YAML, add a reference to `apexcharts-card.js` insi
 
 ```yaml
 resources:
-  - url: /local/apexcharts-card.js?v=2.2.4
+  - url: /local/apexcharts-card.js?v=2.2.6
     type: module
 ```
 
@@ -157,7 +168,7 @@ The card strictly validates all the options available (but not for the `apex_con
 | `now` | object | | v1.5.0 | See [now](#now-options) |
 | ~~`y_axis_precision`~~ | ~~number~~ | ~~`1`~~ | ~~v1.2.0~~ | **DEPRECATED since v1.10.0** ~~The float precision used to display numbers on the Y axis. Only works if `yaxis` is undefined.~~ |
 | `yaxis` | array | | v1.9.0 | See [yaxis](#yaxis-options-multi-y-axis) |
-| `apex_config`| object | | v1.0.0 | Apexcharts API 1:1 mapping. You can see all the options [here](https://apexcharts.com/docs/installation/) --> `Options (Reference)` in the Menu. See [Apex Charts](#apex-charts-options-example) |
+| `apex_config`| object | | v1.0.0 | Apexcharts API 1:1 mapping, against ApexCharts 4.7.0. You can see all the options [here](https://apexcharts.com/docs/installation/) --> `Options (Reference)` in the Menu; options added after 4.7.0 are ignored. See [Apex Charts](#apex-charts-options-example) |
 | `experimental` | object | | v1.6.0 | See [experimental](#experimental-features) |
 | `locale` | string | | v1.7.0 | Default is to inherit from Home-Assistant's user configuration. This overrides it and forces the locale. Eg: `en`, or `fr`. Reverts to `en` if the locale is unknown. |
 | `brush` | object | | v1.8.0 | See [brush](#brush-experimental-feature) |
@@ -613,6 +624,7 @@ This is how you could change some options from ApexCharts as described on the [`
 Hundreds of options are available and it is not possible to describe them all here so check over there and ask on the [forum](https://community.home-assistant.io/t/apexcharts-card-a-highly-customizable-graph-card/272877) if you need help with using them.
 
 * :warning: Some options might not work in the context of this card.
+* :warning: This card uses ApexCharts 4.7.0. The ApexCharts documentation describes the latest version, so options introduced after 4.7.0 have no effect.
 * :warning: Everything which is available through the default config of this card shouldn't be defined in `apex_config`. If you do, it might break.
 
 ```yaml
@@ -1095,3 +1107,15 @@ apex_config:
 series:
   - entity: sensor.temperature
 ```
+
+## Development
+
+```sh
+npm install
+npm run build        # type check, lint, bundle into dist/
+npm run test:local   # side-by-side test page on http://localhost:5050/test/local/
+```
+
+The test page renders a set of card configs against a fake Home Assistant with deterministic data. It puts the local `dist/` build next to a reference build: by default the upstream v2.2.4 release, which you download into `test/local/upstream/apexcharts-card.js` (that folder is gitignored). `?right=<name>` compares against any other build saved there as `<name>.js`, and `?s=<id>` shows a single scenario. Scenarios are in `test/local/scenarios.js`.
+
+Changes to the vendored ApexCharts are listed in [`vendor/apexcharts/VENDOR.md`](vendor/apexcharts/VENDOR.md).

@@ -1,3 +1,22 @@
+## [2.2.6](https://github.com/darek-margas/apexcharts-card/compare/v2.2.5...v2.2.6) (2026-12-05)
+
+### Bug Fixes
+
+* data labels on the first and last point of line, area and scatter charts are aligned to the plot edge instead of being clipped (ApexCharts #5036; vendored patch) ([4b241b8](https://github.com/darek-margas/apexcharts-card/commit/4b241b8))
+* pan and selection-zoom toolbar buttons are visible on touch devices (vendored patch) ([4b241b8](https://github.com/darek-margas/apexcharts-card/commit/4b241b8))
+
+### Build
+
+* vendor the ApexCharts 4.7.0 source in `vendor/apexcharts` instead of using the npm package ([d53eb36](https://github.com/darek-margas/apexcharts-card/commit/d53eb36))
+
+## [2.2.5](https://github.com/darek-margas/apexcharts-card/compare/v2.2.4...v2.2.5) (2026-12-05)
+
+First release of this fork.
+
+### Bug Fixes
+
+* build against ApexCharts 4.7.0, the last MIT release, instead of 5.x, which needs a paid OEM licence to redistribute ([35db823](https://github.com/darek-margas/apexcharts-card/commit/35db823))
+
 ## [2.2.4](https://github.com/RomRider/apexcharts-card/compare/v2.2.3...v2.2.4) (2026-12-04)
 
 ### Bug Fixes
