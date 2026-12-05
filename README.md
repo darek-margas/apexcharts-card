@@ -1122,3 +1122,14 @@ The test page renders a set of card configs against a fake Home Assistant with d
 The **Compare** button checks every row and writes the result under its title: texts, colours, toolbar buttons, data label positions and path coordinates. Before a release, compare against the previous release's build and expect only the rows you meant to change.
 
 Changes to the vendored ApexCharts are listed in [`vendor/apexcharts/VENDOR.md`](vendor/apexcharts/VENDOR.md).
+
+### Releasing
+
+Releases are built locally and published by hand:
+
+1. `npm version <x.y.z> --no-git-tag-version`. This also runs the build.
+2. Run **Compare** on the test page against the previous release's build.
+3. Add the version to `CHANGELOG.md` and update `?v=` in the install instructions above.
+4. Commit and push, then `gh release create v<x.y.z> dist/apexcharts-card.js dist/apexcharts-card.LICENSE.txt`.
+
+The build writes `dist/apexcharts-card.LICENSE.txt` with the licence texts of the card, the vendored ApexCharts and every npm package that ends up in the bundle. The minifier strips licence comments from the JS, so that file goes out with each release.

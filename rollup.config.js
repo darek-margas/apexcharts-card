@@ -5,7 +5,7 @@ import babel from '@rollup/plugin-babel';
 import { terser } from 'rollup-plugin-terser';
 import serve from 'rollup-plugin-serve';
 import json from '@rollup/plugin-json';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { resolve } from 'path';
 
 // eslint-disable-next-line no-undef
@@ -37,8 +37,59 @@ const vendoredApexcharts = {
   },
 };
 
+const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8'));
+
+// The minifier strips every comment, licence headers included. This writes the
+// licence texts of everything that ends up in the bundle to
+// dist/apexcharts-card.LICENSE.txt, which is attached to each release.
+const licenceFile = {
+  name: 'licence-file',
+  generateBundle(_options, bundle) {
+    const packages = new Map();
+    for (const chunk of Object.values(bundle)) {
+      if (chunk.type !== 'chunk') continue;
+      for (const [id, mod] of Object.entries(chunk.modules)) {
+        if (!mod.renderedLength) continue;
+        const file = id.replace(/\\/g, '/').replace(/^\0/, '').split('?')[0];
+        const at = file.lastIndexOf('/node_modules/');
+        if (at === -1) continue;
+        const parts = file.slice(at + 14).split('/');
+        const name = parts[0].startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0];
+        packages.set(name, `${file.slice(0, at + 14)}${name}`);
+      }
+    }
+    const read = (...p) => readFileSync(resolve(__dirname, ...p), 'utf8').trim();
+    // The comment block in a vendored file that contains `marker`.
+    const header = (file, marker) => {
+      const blocks = read('vendor/apexcharts/src', file).match(/\/\*[\s\S]*?\*\//g) || [];
+      const block = blocks.find((b) => b.includes(marker));
+      if (!block) this.error(`licence-file: no comment with "${marker}" in ${file}`);
+      return block;
+    };
+    const rule = '\n\n' + '-'.repeat(72) + '\n';
+    const sections = [
+      `apexcharts-card ${pkg.version}\n${pkg.homepage}\n\n${read('LICENSE')}`,
+      `ApexCharts 4.7.0, vendored in vendor/apexcharts (changes: vendor/apexcharts/VENDOR.md)\n\n${read('vendor/apexcharts/LICENSE')}`,
+      `Included in ApexCharts 4.7.0: src/libs/Treemap-squared.js\n\n${header('libs/Treemap-squared.js', 'Imran Ghory')}`,
+      `Included in ApexCharts 4.7.0: src/libs/monotone-cubic.js\n\n${header('libs/monotone-cubic.js', 'yr.no')}`,
+      `Included in ApexCharts 4.7.0: src/svgjs/svg.pathmorphing.js\n\n${header('svgjs/svg.pathmorphing.js', '@license')}`,
+      `Included in ApexCharts 4.7.0: path rounding in src/modules/Graphics.js (Apache-2.0, https://www.apache.org/licenses/LICENSE-2.0)\n\n${header('modules/Graphics.js', 'Yona Appletree')}`,
+    ];
+    for (const [name, dir] of [...packages].sort()) {
+      const meta = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8'));
+      const licence = readdirSync(dir).find((f) => /^licen[cs]e/i.test(f));
+      const text = licence ? readFileSync(`${dir}/${licence}`, 'utf8').trim() : `No licence file in the package. Declared licence: ${meta.license}`;
+      sections.push(`${name} ${meta.version} (${meta.license})\n\n${text}`);
+    }
+    this.emitFile({ type: 'asset', fileName: 'apexcharts-card.LICENSE.txt', source: sections.join(rule) + '\n' });
+  },
+};
+
+const banner = `/*! apexcharts-card ${pkg.version} | MIT | ${pkg.homepage.replace('#readme', '')} | Bundles ApexCharts 4.7.0 (MIT) and other open-source packages. Licence texts: apexcharts-card.LICENSE.txt in the release. */`;
+
 const plugins = [
   vendoredApexcharts,
+  licenceFile,
   nodeResolve({}),
   commonjs(),
   typescript(),
@@ -60,6 +111,7 @@ const plugins = [
     terser({
       format: {
         comments: false,
+        preamble: banner,
       },
       mangle: {
         safari10: true,

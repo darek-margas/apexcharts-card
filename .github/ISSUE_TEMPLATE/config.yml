@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: apexcharts-card Community Support
+  - name: Usage questions (forum thread of the original card)
     url: https://community.home-assistant.io/t/apexcharts-card-a-highly-customizable-graph-card/272877
-    about: Please ask and answer questions here.
+    about: How to configure the card. The thread belongs to RomRider's original card, so report problems specific to this fork as an issue here.
