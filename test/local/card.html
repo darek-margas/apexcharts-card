@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>apexcharts-card test</title>
+    <style>
+      :root {
+        --primary-color: #03a9f4;
+        --accent-color: #ff9800;
+        --primary-text-color: #212121;
+        --secondary-text-color: #727272;
+        --divider-color: rgba(0, 0, 0, 0.12);
+        --card-background-color: #ffffff;
+        --primary-background-color: #fafafa;
+        --secondary-background-color: #e5e5e5;
+        --ha-card-border-radius: 12px;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--primary-background-color);
+        font-family: Roboto, 'Segoe UI', sans-serif;
+      }
+      #root {
+        padding: 8px;
+      }
+      #errors {
+        font: 12px monospace;
+        color: #b00020;
+        white-space: pre-wrap;
+        padding: 0 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="errors"></div>
+    <script>
+      // Capture errors before anything else loads, and report them to the parent page.
+      (function () {
+        const report = (msg) => {
+          document.getElementById('errors').textContent += msg + '\n';
+          parent.postMessage({ type: 'error', msg: String(msg) }, '*');
+        };
+        window.__report = report;
+        addEventListener('error', (e) => report(e.message || e));
+        addEventListener('unhandledrejection', (e) => report('Unhandled: ' + (e.reason?.stack || e.reason)));
+        const origError = console.error;
+        console.error = (...a) => {
+          report(a.map((x) => (x?.stack ? x.stack : typeof x === 'object' ? JSON.stringify(x) : x)).join(' '));
+          origError(...a);
+        };
+      })();
+
+      // Stand-ins for the HA frontend elements the card renders into.
+      customElements.define(
+        'ha-card',
+        class extends HTMLElement {
+          static get observedAttributes() {
+            return ['header'];
+          }
+          constructor() {
+            super();
+            this.attachShadow({ mode: 'open' }).innerHTML = `
+              <style>
+                :host { display: block; background: var(--card-background-color); color: var(--primary-text-color);
+                  border-radius: var(--ha-card-border-radius); border: 1px solid var(--divider-color); overflow: hidden; }
+                .card-header { font-size: 24px; line-height: 32px; padding: 12px 16px 16px; }
+                .card-header:empty { display: none; }
+              </style>
+              <div class="card-header"></div><slot></slot>`;
+          }
+          attributeChangedCallback() {
+            this.shadowRoot.querySelector('.card-header').textContent = this.getAttribute('header') || '';
+          }
+        },
+      );
+      customElements.define(
+        'hui-warning',
+        class extends HTMLElement {
+          connectedCallback() {
+            this.style.cssText = 'display:block;padding:8px;background:#fff3cd;color:#664d03;white-space:pre-wrap';
+          }
+        },
+      );
+    </script>
+    <script type="module">
+      import { createHass } from './mock-hass.js';
+      import { scenarios } from './scenarios.js';
+
+      const params = new URLSearchParams(location.search);
+      const build = params.get('build') || 'local';
+      const src = build === 'upstream' ? './upstream/apexcharts-card.js' : '/dist/apexcharts-card.js';
+      const wanted = params.get('s');
+      const list = wanted ? scenarios.filter((s) => s.id === wanted) : scenarios;
+
+      new ResizeObserver(() =>
+        parent.postMessage({ type: 'size', h: document.documentElement.scrollHeight }, '*'),
+      ).observe(document.body);
+
+      try {
+        await import(src);
+      } catch (e) {
+        window.__report(`Failed to load ${src}: ${e}`);
+      }
+      await customElements.whenDefined('apexcharts-card');
+
+      const cards = [];
+      const hass = createHass((h) => cards.forEach((c) => (c.hass = h)));
+      const root = document.getElementById('root');
+      for (const s of list) {
+        const card = document.createElement('apexcharts-card');
+        try {
+          card.setConfig(structuredClone({ type: 'custom:apexcharts-card', cache: false, ...s.config }));
+        } catch (e) {
+          window.__report(`[${s.id}] setConfig: ${e.message}`);
+        }
+        card.hass = hass;
+        root.append(card);
+        cards.push(card);
+      }
+      window.__cards = cards;
+    </script>
+  </body>
+</html>

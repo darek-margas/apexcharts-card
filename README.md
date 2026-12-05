@@ -1,9 +1,9 @@
-> [!CAUTION]
-> ## ⚠️ This project is archived and no longer maintained
+> [!NOTE]
+> This is a fork of [RomRider/apexcharts-card](https://github.com/RomRider/apexcharts-card), which was archived in December 2026 after ApexCharts.js moved to a paid OEM licence from version 5.0.0.
 >
-> ApexCharts.js, the charting library this card is built on, changed its licence. [The ApexCharts licence](https://apexcharts.com/license/) now requires a paid **OEM / Redistribution licence** to ship ApexCharts inside a product that is distributed to others, or inside a tool where users build and configure their own charts. That is exactly what this card does.
+> This fork builds against ApexCharts **4.7.0**, the last release under the MIT licence. The card code is otherwise unchanged from upstream 2.2.4. Rendering was compared against the upstream 2.2.4 release (ApexCharts 5.x) with a local test page (`npm run test:local`) and matched across all chart types and the main options.
 >
-> This is a free, community-driven project and buying an OEM licence for it isn't an option, so the repository has been archived. Existing releases stay available, but there will be no new features, bug fixes or support.
+> Install it in HACS as a custom repository (type: Dashboard): `darek-margas/apexcharts-card`. Remove the RomRider version first: both register the same `apexcharts-card` element.
 
 [![License](https://img.shields.io/github/license/RomRider/apexcharts-card.svg)](LICENSE)
 [![HACS Supported](https://img.shields.io/badge/HACS-Supported-green.svg)](https://github.com/custom-components/hacs)

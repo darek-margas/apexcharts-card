@@ -1,0 +1,249 @@
+// Card configs rendered by the local test page. Each one exercises a
+// feature area; cache is off so every load goes through the mock hass.
+
+const T = 'sensor.living_room_temperature';
+const H = 'sensor.living_room_humidity';
+const P = 'sensor.house_power';
+const S = 'sensor.solar_power';
+const B = 'sensor.battery_level';
+const E = 'sensor.house_energy';
+
+export const scenarios = [
+  {
+    id: 'line-header',
+    title: 'Line, header states, extremas',
+    config: {
+      header: { show: true, title: 'Temperature', show_states: true, colorize_states: true },
+      graph_span: '24h',
+      series: [{ entity: T, name: 'Temp', show: { extremas: true } }],
+    },
+  },
+  {
+    id: 'area-gradient',
+    title: 'Area, apex_config gradient + toolbar, invert',
+    config: {
+      graph_span: '6h',
+      header: { show: true, title: 'Power in/out' },
+      apex_config: {
+        chart: { toolbar: { show: true, tools: { zoom: true, zoomin: true, zoomout: true, pan: true, reset: true } }, zoom: { enabled: true } },
+        fill: { type: 'gradient', gradient: { type: 'vertical', shadeIntensity: 0.8, inverseColors: false } },
+      },
+      series: [
+        { entity: S, name: 'Solar', type: 'area', curve: 'straight', color: '#f1c40f', show: { extremas: true } },
+        { entity: P, name: 'House', type: 'area', curve: 'straight', invert: true, show: { extremas: 'time' } },
+      ],
+    },
+  },
+  {
+    id: 'column-group-by',
+    title: 'Columns, group_by 1h avg/max, datalabels',
+    config: {
+      graph_span: '12h',
+      header: { show: true, title: 'Power per hour' },
+      series: [
+        { entity: P, name: 'Avg', type: 'column', group_by: { duration: '1h', func: 'avg' }, show: { datalabels: true } },
+        { entity: P, name: 'Max', type: 'column', group_by: { duration: '1h', func: 'max' } },
+      ],
+    },
+  },
+  {
+    id: 'stacked',
+    title: 'Stacked columns',
+    config: {
+      graph_span: '24h',
+      stacked: true,
+      header: { show: true, title: 'Stacked' },
+      all_series_config: { type: 'column', group_by: { duration: '2h', func: 'avg' } },
+      series: [
+        { entity: P, name: 'House' },
+        { entity: S, name: 'Solar' },
+      ],
+    },
+  },
+  {
+    id: 'multi-yaxis',
+    title: 'Two y-axes, soft min/max',
+    config: {
+      graph_span: '24h',
+      header: { show: true, title: 'Climate', show_states: true },
+      yaxis: [
+        { id: 'temp', min: '~18', max: '~24', decimals: 1 },
+        { id: 'hum', opposite: true, min: 0, max: 100, decimals: 0 },
+      ],
+      series: [
+        { entity: T, name: 'Temp', yaxis_id: 'temp' },
+        { entity: H, name: 'Humidity', yaxis_id: 'hum', type: 'area', opacity: 0.2 },
+      ],
+    },
+  },
+  {
+    id: 'span-now',
+    title: 'span start day, now marker, extend_to now',
+    config: {
+      graph_span: '1d',
+      span: { start: 'day' },
+      now: { show: true, label: 'Now' },
+      header: { show: true, title: 'Solar today' },
+      series: [{ entity: S, name: 'Solar', type: 'area', extend_to: 'now', group_by: { duration: '15min', func: 'avg' } }],
+    },
+  },
+  {
+    id: 'offset-compare',
+    title: 'Today vs yesterday (offset)',
+    config: {
+      graph_span: '24h',
+      header: { show: true, title: 'Temp vs yesterday', show_states: true },
+      series: [
+        { entity: T, name: 'Today' },
+        { entity: T, name: 'Yesterday', offset: '-1d', stroke_dash: 4, show: { offset_in_name: true } },
+      ],
+    },
+  },
+  {
+    id: 'pie',
+    title: 'Pie',
+    config: {
+      chart_type: 'pie',
+      header: { show: true, title: 'Pie' },
+      series: [
+        { entity: P, name: 'House' },
+        { entity: S, name: 'Solar' },
+      ],
+    },
+  },
+  {
+    id: 'donut',
+    title: 'Donut, datalabels percent',
+    config: {
+      chart_type: 'donut',
+      header: { show: true, title: 'Donut', show_states: true },
+      series: [
+        { entity: P, name: 'House', show: { datalabels: 'percent' } },
+        { entity: S, name: 'Solar', show: { datalabels: 'percent' } },
+      ],
+    },
+  },
+  {
+    id: 'radialbar',
+    title: 'RadialBar',
+    config: {
+      chart_type: 'radialBar',
+      header: { show: true, title: 'Battery', show_states: true },
+      series: [{ entity: B, name: 'Battery', min: 0, max: 100 }],
+    },
+  },
+  {
+    id: 'scatter',
+    title: 'Scatter',
+    config: {
+      chart_type: 'scatter',
+      graph_span: '12h',
+      header: { show: true, title: 'Scatter' },
+      series: [{ entity: T, name: 'Temp' }],
+    },
+  },
+  {
+    id: 'color-threshold',
+    title: 'experimental.color_threshold',
+    config: {
+      experimental: { color_threshold: true },
+      graph_span: '24h',
+      header: { show: true, title: 'Thresholds', show_states: true, colorize_states: true },
+      series: [
+        {
+          entity: T,
+          name: 'Temp',
+          type: 'area',
+          show: { header_color_threshold: true },
+          color_threshold: [
+            { value: 18, color: '#3498db' },
+            { value: 21, color: '#2ecc71' },
+            { value: 23, color: '#e74c3c' },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'brush',
+    title: 'experimental.brush',
+    config: {
+      experimental: { brush: true },
+      graph_span: '2d',
+      brush: { selection_span: '6h' },
+      header: { show: true, title: 'Brush' },
+      series: [{ entity: T, name: 'Temp', show: { in_brush: true } }, { entity: H, name: 'Humidity', show: { in_brush: false } }],
+    },
+  },
+  {
+    id: 'statistics',
+    title: 'Long-term statistics, daily change',
+    config: {
+      graph_span: '7d',
+      span: { end: 'day' },
+      header: { show: true, title: 'Energy per day' },
+      series: [
+        {
+          entity: E,
+          name: 'Energy',
+          type: 'column',
+          float_precision: 1,
+          statistics: { type: 'change', period: 'day', align: 'middle' },
+          show: { datalabels: true },
+        },
+      ],
+    },
+  },
+  {
+    id: 'data-generator',
+    title: 'data_generator',
+    config: {
+      graph_span: '6h',
+      header: { show: true, title: 'Generated' },
+      series: [
+        {
+          entity: T,
+          name: 'Sine',
+          data_generator: `
+            const out = [];
+            for (let t = start.getTime(); t <= end.getTime(); t += 10 * 60 * 1000) {
+              out.push([t, Math.round(Math.sin(t / 3600000) * 100) / 10]);
+            }
+            return out;`,
+        },
+      ],
+    },
+  },
+  {
+    id: 'attribute-stepline',
+    title: 'Attribute, stepline, legend values',
+    config: {
+      graph_span: '12h',
+      header: { show: true, title: 'Outdoor (weather attribute)' },
+      series: [
+        { entity: 'weather.home', attribute: 'temperature', name: 'Outdoor', unit: '°C', curve: 'stepline', fill_raw: 'last', show: { legend_value: true } },
+        { entity: 'weather.home', attribute: 'humidity', name: 'Humidity', unit: '%', curve: 'stepline', show: { legend_value: true } },
+      ],
+    },
+  },
+  {
+    id: 'minimal-transform',
+    title: 'layout minimal, transform, float_precision',
+    config: {
+      graph_span: '24h',
+      layout: 'minimal',
+      header: { show: true, title: 'Humidity ratio', show_states: true },
+      series: [{ entity: H, name: 'Ratio', transform: 'return x / 100;', float_precision: 2, unit: '' }],
+    },
+  },
+  {
+    id: 'locale-de',
+    title: 'locale de, 24h clock',
+    config: {
+      locale: 'de',
+      graph_span: '24h',
+      header: { show: true, title: 'Leistung', show_states: true },
+      series: [{ entity: P, name: 'Haus', group_by: { duration: '30min', func: 'avg' } }],
+    },
+  },
+];

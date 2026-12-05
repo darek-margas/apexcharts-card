@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>apexcharts-card: 4.7.0 vs 2.2.4</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', Roboto, sans-serif;
+        background: #eceff1;
+        color: #212121;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #263238;
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        font-size: 14px;
+      }
+      header strong {
+        font-size: 16px;
+      }
+      table {
+        border-collapse: collapse;
+        margin: 12px;
+      }
+      th,
+      td {
+        vertical-align: top;
+        padding: 6px;
+      }
+      thead th {
+        text-align: left;
+        font-size: 13px;
+        color: #455a64;
+      }
+      th.scenario {
+        width: 180px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      th.scenario a {
+        color: inherit;
+      }
+      th.scenario code {
+        display: block;
+        font-weight: 400;
+        color: #78909c;
+        margin-top: 4px;
+      }
+      iframe {
+        border: 0;
+        width: var(--card-width, 500px);
+        height: 380px;
+        display: block;
+        background: #fafafa;
+      }
+      .errs {
+        font: 11px monospace;
+        color: #b00020;
+        max-width: var(--card-width, 500px);
+        white-space: pre-wrap;
+      }
+      td.has-error iframe {
+        outline: 2px solid #b00020;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>apexcharts-card</strong>
+      <span>left: this fork (dist/, ApexCharts 4.7.0) · right: upstream v2.2.4 release (ApexCharts 5.x)</span>
+      <label>card width <input id="width" type="number" value="500" step="50" style="width: 70px" /> px</label>
+      <span id="summary"></span>
+    </header>
+    <table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>fork · 4.7.0</th>
+          <th>upstream · 2.2.4</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <script type="module">
+      import { scenarios } from './scenarios.js';
+
+      const only = new URLSearchParams(location.search).get('s');
+      const rows = document.getElementById('rows');
+      const frames = new Map();
+      let errors = 0;
+
+      for (const s of scenarios.filter((x) => !only || x.id === only)) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<th class="scenario"><a href="?s=${s.id}">${s.title}</a><code>${s.id}</code></th>`;
+        for (const build of ['local', 'upstream']) {
+          const td = document.createElement('td');
+          const f = document.createElement('iframe');
+          f.src = `card.html?build=${build}&s=${s.id}`;
+          f.loading = 'lazy';
+          const errs = document.createElement('div');
+          errs.className = 'errs';
+          td.append(f, errs);
+          tr.append(td);
+          frames.set(f, { td, errs, id: s.id, build });
+        }
+        rows.append(tr);
+      }
+
+      addEventListener('message', (e) => {
+        for (const [f, info] of frames) {
+          if (f.contentWindow !== e.source) continue;
+          if (e.data.type === 'size') f.style.height = Math.max(e.data.h, 100) + 'px';
+          if (e.data.type === 'error') {
+            info.td.classList.add('has-error');
+            info.errs.textContent += e.data.msg + '\n';
+            errors++;
+            document.getElementById('summary').textContent = `${errors} error(s)`;
+          }
+        }
+      });
+
+      document.getElementById('width').addEventListener('change', (e) => {
+        document.documentElement.style.setProperty('--card-width', e.target.value + 'px');
+      });
+    </script>
+  </body>
+</html>
