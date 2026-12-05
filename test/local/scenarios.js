@@ -246,4 +246,94 @@ export const scenarios = [
       series: [{ entity: P, name: 'Haus', group_by: { duration: '30min', func: 'avg' } }],
     },
   },
+  // Behaviour fixed upstream between ApexCharts 4.7.0 and 5.3.3 (what the 2.2.4 release shipped).
+  // Each one is set up to hit the case described in the public issue.
+  {
+    id: 'fix-5036-last-datalabel',
+    title: '#5036: last data label cut off at right edge',
+    config: {
+      graph_span: '6h',
+      header: { show: true, title: 'Long labels at the edge' },
+      series: [
+        {
+          entity: P,
+          name: 'Power',
+          unit: 'mW',
+          transform: 'return x * 1000;',
+          float_precision: 0,
+          group_by: { duration: '1h', func: 'avg' },
+          show: { datalabels: true },
+        },
+      ],
+    },
+  },
+  {
+    id: 'fix-5040-first-bar',
+    title: '#5040: first column missing or cropped',
+    config: {
+      graph_span: '7d',
+      span: { end: 'day' },
+      header: { show: true, title: 'Daily columns' },
+      all_series_config: { type: 'column', group_by: { duration: '1d', func: 'avg' } },
+      series: [
+        { entity: P, name: 'House' },
+        { entity: S, name: 'Solar' },
+      ],
+    },
+  },
+  {
+    id: 'fix-4964-xlabel-trim',
+    title: '#4964: trimmed x-axis labels not shown (narrow card)',
+    width: 280,
+    config: {
+      graph_span: '24h',
+      header: { show: true, title: 'Narrow' },
+      apex_config: {
+        xaxis: { labels: { trim: true, hideOverlappingLabels: false, format: 'dddd HH:mm' } },
+      },
+      series: [{ entity: T, name: 'Temp' }],
+    },
+  },
+  {
+    id: 'fix-small-range-ticks',
+    title: 'Y ticks on a small integer range (0..3)',
+    config: {
+      graph_span: '24h',
+      header: { show: true, title: 'People home', show_states: true },
+      yaxis: [{ min: 0, decimals: 0 }],
+      series: [{ entity: 'sensor.people_home', name: 'People', curve: 'stepline' }],
+    },
+  },
+  {
+    id: 'fix-null-bars',
+    title: 'Null values in columns (isNullValue)',
+    config: {
+      graph_span: '12h',
+      header: { show: true, title: 'Meter with gaps' },
+      series: [
+        {
+          entity: 'sensor.flaky_power',
+          name: 'Flaky',
+          type: 'column',
+          group_by: { duration: '1h', func: 'avg', fill: 'null' },
+          show: { datalabels: true },
+        },
+      ],
+    },
+  },
+  {
+    id: 'fix-touch-toolbar',
+    title: 'Pan/zoom-select toolbar on touch devices (check in mobile emulation)',
+    config: {
+      graph_span: '12h',
+      header: { show: true, title: 'Toolbar' },
+      apex_config: {
+        chart: {
+          toolbar: { show: true, tools: { download: false, selection: true, zoom: true, zoomin: true, zoomout: true, pan: true, reset: true } },
+          zoom: { enabled: true },
+        },
+      },
+      series: [{ entity: P, name: 'Power' }],
+    },
+  },
 ];

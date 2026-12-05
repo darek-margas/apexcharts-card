@@ -76,6 +76,25 @@ const ENTITIES = {
     precision: 2,
     stateClass: 'total_increasing',
   },
+  'sensor.people_home': {
+    name: 'People home',
+    step: 15 * MIN,
+    // Small integer range (0..3) for y-axis tick tests.
+    value: (t, n) => {
+      const h = hourOfDay(t);
+      if (h > 8 && h < 17) return n > 0.7 ? 1 : 0;
+      return n > 0.5 ? 3 : 2;
+    },
+    precision: 0,
+  },
+  'sensor.flaky_power': {
+    name: 'Flaky power meter',
+    unit: 'W',
+    step: 5 * MIN,
+    // Goes unavailable for whole hours at a time, so grouped buckets come out null.
+    value: (t, n) => (Math.floor(t / HOUR) % 4 === 1 ? null : 400 + 300 * n),
+    precision: 0,
+  },
   'weather.home': {
     name: 'Home',
     step: 10 * MIN,
@@ -109,7 +128,8 @@ function stateAt(entityId, t) {
     state = def.state(ts, n);
     Object.assign(attributes, def.attributes(ts, n));
   } else {
-    state = String(round(def.value(ts, n), def.precision));
+    const v = def.value(ts, n);
+    state = v === null ? 'unavailable' : String(round(v, def.precision));
   }
   const iso = new Date(ts).toISOString();
   return { entity_id: entityId, state, attributes, last_changed: iso, last_updated: iso, context: { id: '' } };
@@ -181,7 +201,8 @@ function statistics(msg) {
       const pEnd = nextPeriod(period, p);
       const values = [];
       for (let s = slotOf(def, p); s * def.step < Math.min(pEnd, now); s++) {
-        values.push(def.value(s * def.step, noise(id, s)));
+        const v = def.value(s * def.step, noise(id, s));
+        if (v !== null) values.push(v);
       }
       if (!values.length) continue;
       const change = values.reduce((a, b) => a + b, 0);
