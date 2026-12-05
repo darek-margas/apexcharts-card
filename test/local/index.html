@@ -75,7 +75,7 @@
   <body>
     <header>
       <strong>apexcharts-card</strong>
-      <span>left: this fork (dist/, ApexCharts 4.7.0) · right: upstream v2.2.4 release (ApexCharts 5.x)</span>
+      <span id="legend">left: this fork (dist/, ApexCharts 4.7.0) · right: upstream v2.2.4 release (ApexCharts 5.x)</span>
       <label>card width <input id="width" type="number" value="500" step="50" style="width: 70px" /> px</label>
       <span id="summary"></span>
     </header>
@@ -84,7 +84,7 @@
         <tr>
           <th></th>
           <th>fork · 4.7.0</th>
-          <th>upstream · 2.2.4</th>
+          <th id="right-label">upstream · 2.2.4</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>
@@ -92,15 +92,22 @@
     <script type="module">
       import { scenarios } from './scenarios.js';
 
-      const only = new URLSearchParams(location.search).get('s');
+      const params = new URLSearchParams(location.search);
+      const only = params.get('s');
+      // ?right=<name> compares against test/local/upstream/<name>.js instead of the 2.2.4 release.
+      const right = params.get('right') || 'upstream';
+      if (right !== 'upstream') {
+        document.getElementById('right-label').textContent = right;
+        document.getElementById('legend').textContent = `left: this fork (dist/) · right: test/local/upstream/${right}.js`;
+      }
       const rows = document.getElementById('rows');
       const frames = new Map();
       let errors = 0;
 
       for (const s of scenarios.filter((x) => !only || x.id === only)) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<th class="scenario"><a href="?s=${s.id}">${s.title}</a><code>${s.id}</code></th>`;
-        for (const build of ['local', 'upstream']) {
+        tr.innerHTML = `<th class="scenario"><a href="?s=${s.id}${right !== 'upstream' ? '&right=' + right : ''}">${s.title}</a><code>${s.id}</code></th>`;
+        for (const build of ['local', right]) {
           const td = document.createElement('td');
           const f = document.createElement('iframe');
           f.src = `card.html?build=${build}&s=${s.id}`;

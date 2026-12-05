@@ -19,7 +19,11 @@
     "resolveJsonModule": true,
     "experimentalDecorators": true,
     "sourceMap": true,
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+    "baseUrl": ".",
+    "paths": {
+      "apexcharts": ["vendor/apexcharts/types/apexcharts.d.ts"]
+    }
   },
   "include": ["src/*"]
 }

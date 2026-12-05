@@ -90,7 +90,13 @@
 
       const params = new URLSearchParams(location.search);
       const build = params.get('build') || 'local';
-      const src = build === 'upstream' ? './upstream/apexcharts-card.js' : '/dist/apexcharts-card.js';
+      // local = this repo's dist/; upstream = the 2.2.4 release; any other name = test/local/upstream/<name>.js
+      const src =
+        build === 'local'
+          ? '/dist/apexcharts-card.js'
+          : build === 'upstream'
+            ? './upstream/apexcharts-card.js'
+            : `./upstream/${build.replace(/[^\w.-]/g, '')}.js`;
       const wanted = params.get('s');
       const list = wanted ? scenarios.filter((s) => s.id === wanted) : scenarios;
 
