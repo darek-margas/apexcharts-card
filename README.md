@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/github/license/darek-margas/apexcharts-card.svg)](LICENSE)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![Release](https://img.shields.io/github/release/darek-margas/apexcharts-card.svg)](https://github.com/darek-margas/apexcharts-card/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/darek-margas/apexcharts-card/total.svg)](https://github.com/darek-margas/apexcharts-card/releases)
 [![Community Forum](https://img.shields.io/badge/community-forum-brightgreen.svg)](https://community.home-assistant.io/t/apexcharts-card-a-highly-customizable-graph-card/272877)
 
 # ApexCharts Card <!-- omit in toc -->
