@@ -163,6 +163,23 @@ class DataLabels {
           }
         }
 
+        // apexcharts-card: a centred label on a point at the edge of the plot
+        // runs past it and gets clipped. Anchor it to the edge instead, on both
+        // sides.
+        if (!w.globals.isSlopeChart && textAnchor === 'middle' && text) {
+          const halfWidth =
+            graphics.getTextRects(
+              text,
+              dataLabelsConfig.style.fontSize,
+              dataLabelsConfig.style.fontFamily
+            ).width / 2
+          if (x + halfWidth > w.globals.gridWidth) {
+            textAnchor = 'end'
+          } else if (x - halfWidth < 0) {
+            textAnchor = 'start'
+          }
+        }
+
         this.plotDataLabelsText({
           x,
           y,

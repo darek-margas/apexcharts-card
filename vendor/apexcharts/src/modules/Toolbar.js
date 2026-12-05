@@ -90,9 +90,10 @@ export default class Toolbar {
               : icoSelect,
           title:
             this.localeValues[z === 'zoom' ? 'selectionZoom' : 'selection'],
-          class: w.globals.isTouchDevice
-            ? 'apexcharts-element-hidden'
-            : `apexcharts-${z}-icon`,
+          // apexcharts-card: shown on touch devices too. ZoomPanSelection
+          // handles touch events; hiding the icon left an invisible,
+          // still-clickable button.
+          class: `apexcharts-${z}-icon`,
         })
       }
     }
@@ -104,9 +105,8 @@ export default class Toolbar {
         el: this.elPan,
         icon: typeof this.t.pan === 'string' ? this.t.pan : icoPan,
         title: this.localeValues.pan,
-        class: w.globals.isTouchDevice
-          ? 'apexcharts-element-hidden'
-          : 'apexcharts-pan-icon',
+        // apexcharts-card: shown on touch devices too (see zoom/selection above).
+        class: 'apexcharts-pan-icon',
       })
     }
 

@@ -27,13 +27,13 @@ The source is not run through Babel, matching how the precompiled npm build was 
 
 ## Changes from 4.7.0
 
-None yet.
+Each change is marked with an `apexcharts-card:` comment in the source.
+
+- `src/modules/DataLabels.js`, `drawDataLabel`: a point label (line, area, scatter) that would run past the left or right edge of the plot is anchored to that edge (`text-anchor` `start` or `end`) instead of centred. Covers ApexCharts #5036 (last label clipped). 5.3.3 only handles the right edge. Test: `fix-5036-last-datalabel`.
+- `src/modules/Toolbar.js`: the pan and selection-zoom buttons are no longer hidden on touch devices. 4.7.0 gave them `opacity: 0` but left them clickable, while touch panning and selection already worked. Test: `fix-touch-toolbar` in mobile emulation.
 
 ## Known differences from 5.3.3
 
-5.3.3 is what the upstream card 2.2.4 release shipped. Found with the `fix-*` scenarios on the test page (`npm run test:local`).
+5.3.3 is what the upstream card 2.2.4 release shipped. Checked with the `fix-*` scenarios on the test page (`npm run test:local`).
 
-- **Last data label at the right edge is clipped** (ApexCharts issue #5036). 4.7.0 keeps the label centred on the last point, so a long value runs past the plot. 5.3.3 anchors it to the end instead. In `fix-5036-last-datalabel` the label overflows the SVG by 16 px. The first label overflows on the left in both versions.
-- **Pan and selection-zoom buttons are invisible on touch devices.** 4.7.0 gives them `opacity: 0` when the browser reports touch support. They still take space and still respond to taps. 5.3.3 shows them. See `fix-touch-toolbar` in mobile emulation.
-
-Checked and the same in both: first column at the left edge (#5040), trimmed x-axis labels on a narrow card (#4964), y-axis ticks on a 0..3 integer range, null values in grouped columns.
+None open. The two found (#5036 and the touch toolbar) are patched above. First column at the left edge (#5040), trimmed x-axis labels on a narrow card (#4964), y-axis ticks on a 0..3 integer range and null values in grouped columns render the same as 5.3.3.
