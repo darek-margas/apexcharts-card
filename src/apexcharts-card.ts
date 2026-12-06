@@ -385,12 +385,9 @@ class ChartsCard extends LitElement {
             !serie.statistics &&
             !serie.offset
           );
-          if (!this._headerColors[index]) {
-            this._headerColors[index] = defColors[index % defColors.length];
-          }
-          if (serie.color) {
-            this._headerColors[index] = serie.color;
-          }
+          // Recomputed on every setConfig, so a colour changed or removed in the
+          // editor takes effect.
+          this._headerColors[index] = serie.color || defColors[index % defColors.length];
           serie.fill_raw = serie.fill_raw || DEFAULT_FILL_RAW;
           serie.extend_to = serie.extend_to !== undefined ? serie.extend_to : 'end';
           serie.type = this._config?.chart_type ? undefined : serie.type || DEFAULT_SERIE_TYPE;
@@ -418,6 +415,7 @@ class ChartsCard extends LitElement {
             serie.show.legend_value =
               serie.show.legend_value === undefined ? DEFAULT_SHOW_LEGEND_VALUE : serie.show.legend_value;
             serie.show.in_chart = serie.show.in_chart === undefined ? DEFAULT_SHOW_IN_CHART : serie.show.in_chart;
+            serie.show.unit = serie.show.unit === undefined ? DEFAULT_SHOW_UNIT : serie.show.unit;
             serie.show.in_header =
               serie.show.in_header === undefined
                 ? !serie.show.in_chart && serie.show.in_brush
@@ -461,6 +459,10 @@ class ChartsCard extends LitElement {
         });
         this._config.series_in_graph = [];
         this._config.series_in_brush = [];
+        // setConfig runs again on every edit in the dashboard editor. Without
+        // this, the previous config's colours stay at the front of the lists.
+        this._colors = [];
+        this._brushColors = [];
         this._config.series.forEach((serie, index) => {
           if (serie.show.in_chart) {
             this._colors.push(this._headerColors[index]);

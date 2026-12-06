@@ -357,4 +357,46 @@ export const scenarios = [
       series: [{ entity: P, name: 'Power' }],
     },
   },
+  // Changes cherry-picked from upstream's unreleased dev branch.
+  {
+    id: 'dev-edit-reconfigure',
+    title: 'Editor: setConfig again with a changed config (upstream e18c69f)',
+    // Calls setConfig a second time with these changes once the chart is drawn,
+    // as the dashboard editor does on every edit.
+    reconfigure: {
+      header: { show: true, title: 'After edit', show_states: true },
+      series: [{ entity: T, name: 'Renamed', color: '#9b59b6', type: 'column', group_by: { duration: '2h', func: 'avg' } }],
+    },
+    config: {
+      graph_span: '24h',
+      header: { show: true, title: 'Before edit', show_states: true },
+      series: [{ entity: T, name: 'Temp', color: '#e67e22' }],
+    },
+  },
+  {
+    id: 'dev-unit-before-value',
+    title: 'show.unit: before_value and false (upstream 97447eb)',
+    config: {
+      graph_span: '12h',
+      header: { show: true, title: 'Unit placement', show_states: true },
+      series: [
+        { entity: P, name: 'Cost', unit: '$', transform: 'return x / 1000;', float_precision: 2, show: { unit: 'before_value', legend_value: true } },
+        { entity: T, name: 'No unit', show: { unit: false, legend_value: true } },
+        { entity: H, name: 'Default', show: { legend_value: true } },
+      ],
+    },
+  },
+  {
+    id: 'dev-float-precision-padding',
+    title: 'float_precision pads with zeros (upstream 59dea8f, #841)',
+    config: {
+      graph_span: '12h',
+      header: { show: true, title: 'Padding', show_states: true },
+      series: [
+        { entity: T, name: '3 digits', float_precision: 3, show: { legend_value: true } },
+        { entity: H, name: '2 digits', float_precision: 2, show: { legend_value: true } },
+        { entity: H, name: 'unset', show: { legend_value: true } },
+      ],
+    },
+  },
 ];

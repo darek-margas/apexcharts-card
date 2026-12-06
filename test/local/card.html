@@ -126,9 +126,24 @@
         root.append(card);
         // A zoomed card gets no further hass updates: a redraw resets the zoom.
         if (s.zoomPastEdges) zoomPastEdges(card, s.zoomPastEdges);
+        if (s.reconfigure) reconfigure(card, s);
         else cards.push(card);
       }
       window.__cards = cards;
+
+      // Once the chart is drawn, call setConfig again with the changed config,
+      // the way the dashboard editor does, and hand it the same hass.
+      async function reconfigure(card, s) {
+        for (let i = 0; i < 100 && !card._apexChart; i++) await new Promise((r) => setTimeout(r, 100));
+        await new Promise((r) => setTimeout(r, 3000));
+        try {
+          card.setConfig(structuredClone({ type: 'custom:apexcharts-card', cache: false, ...s.config, ...s.reconfigure }));
+          card.hass = { ...card._hass };
+          card.dataset.reconfigured = '1';
+        } catch (e) {
+          window.__report(`[${s.id}] reconfigure: ${e.message}`);
+        }
+      }
 
       // Once the chart has data, zoom in so that the second and the third-last
       // points of the first series end up `px` pixels outside the plot.

@@ -155,7 +155,11 @@
         const all = (sel) => svgs.flatMap((s) => [...s.querySelectorAll(sel)]);
         // Pie, donut and radialBar have no grid: measure against the SVG instead.
         const grid = (svgs[0].querySelector('.apexcharts-grid') || svgs[0]).getBoundingClientRect();
+        // The card's header and ApexCharts' legend are HTML, not SVG text.
+        const html = (sel) => [...sr.querySelectorAll(sel)].map((e) => e.textContent.replace(/\s+/g, ' ').trim()).join(' | ');
         return {
+          header: html('#header'),
+          legend: html('.apexcharts-legend-series'),
           texts: all('text').map((t) => t.textContent).join('|'),
           colours: all('.apexcharts-series path').map((p) => p.getAttribute('fill')?.replace(/\d+\)$/, ')') + '/' + p.getAttribute('stroke')).join(','),
           // Data labels: text, anchor and where the box sits relative to the plot.
@@ -183,6 +187,8 @@
           const found = [];
           if (!a || !b) found.push('not rendered');
           else {
+            if (a.header !== b.header) found.push(`header: ${a.header} vs ${b.header}`);
+            if (a.legend !== b.legend) found.push(`legend: ${a.legend} vs ${b.legend}`);
             if (a.texts !== b.texts) found.push('texts');
             if (a.colours !== b.colours) found.push('colours');
             if (a.toolbar !== b.toolbar) found.push(`toolbar: ${a.toolbar} vs ${b.toolbar}`);
