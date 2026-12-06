@@ -1,5 +1,5 @@
 > [!NOTE]
-> This is a fork of [RomRider/apexcharts-card](https://github.com/RomRider/apexcharts-card), which was archived in December 2026 after ApexCharts.js moved to a paid OEM licence from version 5.0.0.
+> This is a maintained fork of [RomRider/apexcharts-card](https://github.com/RomRider/apexcharts-card), meant to replace it. The original was archived in December 2026 after ApexCharts.js moved to a paid OEM licence from version 5.0.0, and HACS removes archived repositories from its default store.
 >
 > It builds against ApexCharts **4.7.0**, the last MIT release, vendored in [`vendor/apexcharts`](vendor/apexcharts/VENDOR.md) with two small patches. Card configs written for upstream 2.2.x work unchanged. See [Differences from upstream](#differences-from-upstream).
 
@@ -87,7 +87,7 @@ Three changes from upstream's unreleased `dev` branch are included from v2.2.8: 
 
 ### HACS (recommended)
 
-This fork is not in the default [HACS](https://hacs.xyz/) store. Add it as a custom repository:
+This fork is not in the default [HACS](https://hacs.xyz/) store yet. Until it is, add it as a custom repository:
 
 1. If you have `RomRider/apexcharts-card` installed, remove it first. Both versions register the same `apexcharts-card` element, and loading two of them throws an error.
 2. In HACS, open the menu, choose **Custom repositories**, enter `darek-margas/apexcharts-card` and pick the type **Dashboard**.
