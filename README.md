@@ -81,7 +81,7 @@ However, some things might be broken :grin:
 - **Edge data labels stay inside the plot.** With `show: datalabels`, a label on a point at the left or right edge of a line, area or scatter chart extends inwards from its point instead of being clipped. 5.3.3 only did this on the right.
 - **Pan and selection-zoom buttons show on touch devices.** 4.7.0 hid them on phones and tablets while leaving them tappable. This only matters with the toolbar enabled through `apex_config`.
 
-Unreleased work from upstream's `dev` branch is not included.
+Three changes from upstream's unreleased `dev` branch are included from v2.2.8: the editor fix, `show.unit` and zero padding with `float_precision`. The rest of `dev` (devcontainer, ApexCharts 8.x) is not.
 
 ## Installation
 
@@ -119,7 +119,7 @@ If you configure Lovelace via YAML, add a reference to `apexcharts-card.js` insi
 
 ```yaml
 resources:
-  - url: /local/apexcharts-card.js?v=2.2.7
+  - url: /local/apexcharts-card.js?v=2.2.8
     type: module
 ```
 
@@ -193,7 +193,7 @@ The card strictly validates all the options available (but not for the `apex_con
 | ~~`extend_to_end`~~ | ~~boolean~~ | ~~`true`~~ | ~~v1.0.0~~ | **DEPRECATED since v2.0.0** ~~If the last data is older than the end time displayed on the graph, setting to true will extend the value until the end of the timeline. Only works for `line` and `area` types.~~ |
 | `extend_to` | boolean or string | `end` | v2.0.0 | If the value is `end`, it will extend the line/area to the end of the chart. With `now`, it will extend it to the current time (usefull for chart showing current and future data). If `false` it will not do anything. Only available for `line` and `area` types. |
 | `unit` | string | | v1.0.0 | Override the unit of the sensor |
-| `float_precision` | number | `1` | v1.2.0 | The precision used to display data in the legend and the tooltip. It doesn't impact how the data is displayed on the graph |
+| `float_precision` | number | `1` | v1.2.0 | The precision used to display data in the legend and the tooltip. It doesn't impact how the data is displayed on the graph. From v2.2.8, when set, values are padded with zeros to this many decimals (`1.90` instead of `1.9`) |
 | `fill_raw` | string | `'null'` | v1.5.0 | If there is any missing value in the history, `last` will replace them with the last non-empty state, `zero` will fill missing values with `0`, `'null'` will fill missing values with `null`. This is applied before `group_by` options |
 | `group_by` | object | | v1.0.0 | See [group_by](#group_by-options) |
 | `invert` | boolean | `false` | v1.2.0 | Negates the data (`1` -> `-1`). Useful to display opposite values like network in (standard)/out (inverted) |
@@ -226,7 +226,7 @@ The card strictly validates all the options available (but not for the `apex_con
 | `extremas` | boolean or string | `false` | v1.7.0 | If `true`, will show the min and the max of the series in the chart.  If the value is `time`, it will display also the time of the min/max value on top of the value. From v2.0.0, `min` or `max` will display the min or the max only and `min+time` or `max+time` will display the time of the min or the max. Displaying the time doesn't work with `stacked: true`. |
 | `in_brush` | boolean | `false` | v1.8.0 | See [brush](#brush-experimental-feature) |
 | `offset_in_name` | boolean | `true` | v1.8.0 | If `true`, it appends the offset information to the name of the series. If `false`, it doesn't |
-| `unit` | boolean or string | `true` | NEXT_VERSION | If `false`, the unit won't be displayed. If set to `before_value`, the unit will be displayed in front of the value. Does nothing when `as_duration` is set to `true` |
+| `unit` | boolean or string | `true` | v2.2.8 | If `false`, the unit won't be displayed. If set to `before_value`, the unit will be displayed in front of the value. Does nothing when `as_duration` is set to `true` |
 
 ### `header_actions` or `title_actions` options
 

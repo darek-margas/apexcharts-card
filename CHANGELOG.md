@@ -1,3 +1,21 @@
+## [2.2.8](https://github.com/darek-margas/apexcharts-card/compare/v2.2.7...v2.2.8) (2026-12-06)
+
+From upstream's unreleased `dev` branch (cherry-picked, original authors kept):
+
+### Features
+
+* `show.unit`: `false` hides the unit, `before_value` puts it in front of the value, in the header, legend and tooltip (upstream 97447eb, by @vingerha)
+
+### Bug Fixes
+
+* the card did not always update after a change in the dashboard editor, a regression in upstream 2.2.3 (upstream e18c69f)
+* `float_precision` pads values with zeros to the set number of decimals, so `1.90` no longer shows as `1.9` (upstream 59dea8f, by @vingerha; upstream issue #841). This changes how values look on any series that sets `float_precision`
+
+Fixes in this fork:
+
+* `show.unit` defaulted to `true` only for series without a `show:` block, so any series with a `show` option lost its unit. Upstream's `dev` has this bug
+* after an edit in the dashboard editor the chart kept the previous config's colours; a colour removed in the editor also stayed
+
 ## [2.2.7](https://github.com/darek-margas/apexcharts-card/compare/v2.2.6...v2.2.7) (2026-12-05)
 
 ### Bug Fixes
