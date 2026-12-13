@@ -399,4 +399,49 @@ export const scenarios = [
       ],
     },
   },
+  {
+    id: 'up-timeline',
+    title: 'chart_type: timeline (upstream 2.4.0)',
+    config: {
+      chart_type: 'timeline',
+      graph_span: '24h',
+      header: { show: true, title: 'Timeline', show_states: true, colorize_states: true },
+      all_series_config: { show: { datalabels: true } },
+      series: [
+        { entity: 'binary_sensor.front_door', state_map: { on: { color: '#e74c3c', label: 'Open' }, off: { color: '#2ecc71' } } },
+        { entity: 'sensor.people_home', name: 'People' },
+      ],
+    },
+  },
+  {
+    id: 'up-candlestick',
+    title: 'type: candlestick, group_by 1h (upstream 2.4.0)',
+    config: {
+      graph_span: '12h',
+      header: { show: true, title: 'Candles', show_states: true },
+      series: [{ entity: T, name: 'Temp', type: 'candlestick', group_by: { duration: '1h', start_with_last: true } }],
+    },
+  },
+  {
+    id: 'up-rangearea',
+    title: 'rangeArea band from two entities + line (upstream 2.4.0)',
+    config: {
+      graph_span: '24h',
+      header: { show: true, title: 'Outside band', show_states: true },
+      series: [
+        { type: 'rangeArea', name: 'Min/max', range: { low: { entity: 'sensor.outside_temperature_min' }, high: { entity: 'sensor.outside_temperature_max' } } },
+        { entity: 'weather.home', attribute: 'temperature', name: 'Forecast temp' },
+      ],
+    },
+  },
+  {
+    id: 'up-range-selector',
+    title: 'range_selector buttons + arrows, statistics columns (upstream 2.4.0)',
+    config: {
+      header: { show: true, title: 'Energy', show_states: true },
+      all_series_config: { type: 'column', statistics: { type: 'change', period: 'day' } },
+      series: [{ entity: E, name: 'Energy' }],
+      range_selector: { default: 'this_week', navigation: true, presets: ['today', 'this_week', 'this_month'] },
+    },
+  },
 ];

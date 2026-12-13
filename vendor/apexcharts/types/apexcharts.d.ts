@@ -10,6 +10,11 @@
 
 declare class ApexCharts {
   constructor(el: any, options: any)
+  // apexcharts-card: methods 4.7.0 has but did not declare, and getState() added in VENDOR.md
+  getState(): any
+  addEventListener(name: string, handler: (...args: any[]) => void): void
+  removeEventListener(name: string, handler: (...args: any[]) => void): void
+  isSeriesHidden(seriesName: string): boolean
   render(): Promise<void>
   updateOptions(
     options: any,
@@ -57,7 +62,16 @@ declare class ApexCharts {
   }
 }
 
+// apexcharts-card: also reachable as ApexCharts.<name>, the way the card refers to them
+type _ApexYAxis = ApexYAxis
+type _PointAnnotations = PointAnnotations
+type _ApexFill = ApexFill
+type _ApexLocale = ApexLocale
 declare module ApexCharts {
+  export type ApexYAxis = _ApexYAxis
+  export type PointAnnotations = _PointAnnotations
+  export type ApexFill = _ApexFill
+  export type ApexLocale = _ApexLocale
   export interface ApexOptions {
     annotations?: ApexAnnotations
     chart?: ApexChart

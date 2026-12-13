@@ -2,8 +2,14 @@
   "compilerOptions": {
     "target": "es2017",
     "module": "esnext",
-    "moduleResolution": "node",
-    "lib": ["es2019", "dom", "dom.iterable"],
+    "moduleResolution": "bundler",
+    "lib": [
+      "es2019",
+      "es2020.intl",
+      "es2021.intl",
+      "dom",
+      "dom.iterable"
+    ],
     "plugins": [
       {
         "name": "ts-lit-plugin"
@@ -20,10 +26,13 @@
     "experimentalDecorators": true,
     "sourceMap": true,
     "allowSyntheticDefaultImports": true,
-    "baseUrl": ".",
     "paths": {
-      "apexcharts": ["vendor/apexcharts/types/apexcharts.d.ts"]
+      "apexcharts": [
+        "./vendor/apexcharts/types/apexcharts.d.ts"
+      ]
     }
   },
-  "include": ["src/*"]
+  "include": [
+    "src/*"
+  ]
 }

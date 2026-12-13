@@ -1,12 +1,15 @@
 import typescript from 'rollup-plugin-typescript2';
 import commonjs from '@rollup/plugin-commonjs';
 import nodeResolve from '@rollup/plugin-node-resolve';
-import babel from '@rollup/plugin-babel';
-import { terser } from 'rollup-plugin-terser';
+import { getBabelOutputPlugin } from '@rollup/plugin-babel';
+import terser from '@rollup/plugin-terser';
 import serve from 'rollup-plugin-serve';
 import json from '@rollup/plugin-json';
 import { readFileSync, readdirSync } from 'fs';
-import { resolve } from 'path';
+import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
+
+const root = dirname(fileURLToPath(import.meta.url));
 
 // eslint-disable-next-line no-undef
 const dev = process.env.ROLLUP_WATCH;
@@ -23,7 +26,7 @@ const serveopts = {
 
 // ApexCharts 4.7.0 (MIT) is vendored in vendor/apexcharts and built from source.
 // Resolve the bare 'apexcharts' import there, and load its .svg/.css imports as strings.
-const apexchartsEntry = resolve(__dirname, 'vendor/apexcharts/src/apexcharts.js');
+const apexchartsEntry = resolve(root, 'vendor/apexcharts/src/apexcharts.js');
 const vendoredApexcharts = {
   name: 'vendored-apexcharts',
   resolveId(source) {
@@ -37,7 +40,7 @@ const vendoredApexcharts = {
   },
 };
 
-const pkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8'));
+const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
 
 // The minifier strips every comment, licence headers included. This writes the
 // licence texts of everything that ends up in the bundle to
@@ -58,7 +61,7 @@ const licenceFile = {
         packages.set(name, `${file.slice(0, at + 14)}${name}`);
       }
     }
-    const read = (...p) => readFileSync(resolve(__dirname, ...p), 'utf8').trim();
+    const read = (...p) => readFileSync(resolve(root, ...p), 'utf8').trim();
     // The comment block in a vendored file that contains `marker`.
     const header = (file, marker) => {
       const blocks = read('vendor/apexcharts/src', file).match(/\/\*[\s\S]*?\*\//g) || [];
@@ -90,23 +93,30 @@ const banner = `/*! apexcharts-card ${pkg.version} | MIT | ${pkg.homepage.replac
 const plugins = [
   vendoredApexcharts,
   licenceFile,
-  nodeResolve({}),
+  nodeResolve({ browser: true }),
   commonjs(),
   typescript(),
   json(),
-  babel({
-    exclude: ['node_modules/**', 'vendor/**'],
-    babelHelpers: 'bundled',
+  // Transpile the whole bundle, dependencies included (ApexCharts and Lit ship recent syntax), for every
+  // browser that can load the card: it is loaded as a module. Classes stay classes: Lit and custom elements
+  // need them.
+  getBabelOutputPlugin({
     babelrc: false,
+    configFile: false,
+    compact: false,
     presets: [
-      '@babel/preset-env',
-      {
-        useBuiltIns: 'entry',
-        targets: '> 0.25%, not dead',
-      },
+      [
+        '@babel/preset-env',
+        {
+          targets: 'supports es6-module',
+          modules: false,
+          bugfixes: true,
+        },
+      ],
     ],
   }),
-  dev && serve(serveopts),
+  // eslint-disable-next-line no-undef
+  dev && !process.env.NO_SERVE && serve(serveopts),
   !dev &&
     terser({
       format: {

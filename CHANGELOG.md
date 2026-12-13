@@ -1,3 +1,247 @@
+## [2.5.1](https://github.com/darek-margas/apexcharts-card/compare/v2.2.8...v2.5.1) (2026-12-13), this fork
+
+The card code is now upstream's 2.5.1, merged as a whole instead of cherry-picked: it brings every upstream fix and feature since 2.2.4 (the entries for upstream 2.3.0 to 2.5.1 below, which link to RomRider/apexcharts-card). It still builds against the vendored ApexCharts 4.7.0 (MIT), not 8.x.
+
+Changes to the vendored ApexCharts so that upstream's card code runs on it (see `vendor/apexcharts/VENDOR.md`):
+
+* `getState()`, which the card reads axis ranges and sizes from, returns 4.7.0's chart state
+* `updateOptions()` ignores top-level options set to `undefined`. With `color_threshold`, the card passes `stroke: undefined`, which made 4.7.0 throw
+* a destroyed chart no longer draws again. After an edit in the dashboard editor, an update still pending on the old chart put its SVG back over the new one
+* `update()` no longer skips the redraw when `updateOptions()` passes it unchanged options. Pie, donut and radialBar charts stayed on "Loading..." and their legends showed N/A. This was already the case in 2.2.5 to 2.2.8
+
+Locales added to ApexCharts after 4.7.0 (az, bg, eu, gl, ro, tg) take their month and day names from the browser; their 8.x files are under the ApexCharts licence. `rs`, `se` and `ua` are now `sr`, `sv` and `uk`, the old codes still work.
+
+From 2.2.8: the two fork fixes (units on series with a `show:` block, colours after an edit) are covered by upstream's own fixes (d8dcfdf, and rebuilding the chart on a config change).
+
+## [2.5.1](https://github.com/RomRider/apexcharts-card/compare/v2.5.0...v2.5.1) (2026-12-10)
+
+### Bug Fixes
+
+* **statistics:** every missing period is its own gap, so fill options cover all of it ([#1221](https://github.com/RomRider/apexcharts-card/issues/1221)) ([b8ceeb8](https://github.com/RomRider/apexcharts-card/commit/b8ceeb8d519e1ed0601e52718030a432c3b863a1))
+
+## [2.5.0](https://github.com/RomRider/apexcharts-card/compare/v2.4.0...v2.5.0) (2026-12-10)
+
+### Features
+
+* **editor:** set up the card in Home Assistant's visual editor ([#1219](https://github.com/RomRider/apexcharts-card/issues/1219)) ([575eff8](https://github.com/RomRider/apexcharts-card/commit/575eff8c1e317e07489700c2811122870863bc4a))
+* **sections:** the card fills its cell of a sections view without section_mode ([#1218](https://github.com/RomRider/apexcharts-card/issues/1218)) ([abdeebc](https://github.com/RomRider/apexcharts-card/commit/abdeebcdce2a0454dc52c126823f5842f11a812e))
+
+### Bug Fixes
+
+* **actions:** Home Assistant performs the card's actions, so all of its actions and options work ([#1220](https://github.com/RomRider/apexcharts-card/issues/1220)) ([bcacd1b](https://github.com/RomRider/apexcharts-card/commit/bcacd1b9b491a6cd8ca4f9ad84c04a5f2b734cde))
+* **layout:** the chart no longer jumps sideways at every update in a sidebar view ([#1216](https://github.com/RomRider/apexcharts-card/issues/1216)) ([81d2dae](https://github.com/RomRider/apexcharts-card/commit/81d2daea1c9572ef4e6f2740934b22a14ea74ca2)), closes [#1213](https://github.com/RomRider/apexcharts-card/issues/1213)
+* **legend:** column series show their last value again instead of N/A ([#1211](https://github.com/RomRider/apexcharts-card/issues/1211)) ([1b8fe5a](https://github.com/RomRider/apexcharts-card/commit/1b8fe5a8781b8394080f09727eb9a5b587337809)), closes [#1210](https://github.com/RomRider/apexcharts-card/issues/1210)
+* **offset:** with a month or year offset, each point lands on its own date ([#1214](https://github.com/RomRider/apexcharts-card/issues/1214)) ([82ba32c](https://github.com/RomRider/apexcharts-card/commit/82ba32cabcff137259b5d07fba617e1fd23f0ecf))
+* **rangeArea:** a band from two entities follows the series' group_by, and each edge can have its own ([#1215](https://github.com/RomRider/apexcharts-card/issues/1215)) ([d4a2d53](https://github.com/RomRider/apexcharts-card/commit/d4a2d530200ca299726015bbb42316a53ba27bbf)), closes [#1212](https://github.com/RomRider/apexcharts-card/issues/1212)
+* **statistics:** a period without statistics is a gap, and follows fill_raw ([#1217](https://github.com/RomRider/apexcharts-card/issues/1217)) ([5a55627](https://github.com/RomRider/apexcharts-card/commit/5a55627cfb48e068da747756f40f19deb36bdc6d)), closes [#1032](https://github.com/RomRider/apexcharts-card/issues/1032)
+
+## [2.5.0-dev.2](https://github.com/RomRider/apexcharts-card/compare/v2.5.0-dev.1...v2.5.0-dev.2) (2026-12-10)
+
+### Bug Fixes
+
+* **actions:** Home Assistant performs the card's actions, so all of its actions and options work ([#1220](https://github.com/RomRider/apexcharts-card/issues/1220)) ([bcacd1b](https://github.com/RomRider/apexcharts-card/commit/bcacd1b9b491a6cd8ca4f9ad84c04a5f2b734cde))
+
+## [2.5.0-dev.1](https://github.com/RomRider/apexcharts-card/compare/v2.4.1-dev.1...v2.5.0-dev.1) (2026-12-10)
+
+### Features
+
+* **editor:** set up the card in Home Assistant's visual editor ([#1219](https://github.com/RomRider/apexcharts-card/issues/1219)) ([575eff8](https://github.com/RomRider/apexcharts-card/commit/575eff8c1e317e07489700c2811122870863bc4a))
+* **sections:** the card fills its cell of a sections view without section_mode ([#1218](https://github.com/RomRider/apexcharts-card/issues/1218)) ([abdeebc](https://github.com/RomRider/apexcharts-card/commit/abdeebcdce2a0454dc52c126823f5842f11a812e))
+
+### Bug Fixes
+
+* **statistics:** a period without statistics is a gap, and follows fill_raw ([#1217](https://github.com/RomRider/apexcharts-card/issues/1217)) ([5a55627](https://github.com/RomRider/apexcharts-card/commit/5a55627cfb48e068da747756f40f19deb36bdc6d)), closes [#1032](https://github.com/RomRider/apexcharts-card/issues/1032)
+
+## [2.4.1-dev.1](https://github.com/RomRider/apexcharts-card/compare/v2.4.0...v2.4.1-dev.1) (2026-12-10)
+
+### Bug Fixes
+
+* **layout:** the chart no longer jumps sideways at every update in a sidebar view ([#1216](https://github.com/RomRider/apexcharts-card/issues/1216)) ([81d2dae](https://github.com/RomRider/apexcharts-card/commit/81d2daea1c9572ef4e6f2740934b22a14ea74ca2)), closes [#1213](https://github.com/RomRider/apexcharts-card/issues/1213)
+* **legend:** column series show their last value again instead of N/A ([#1211](https://github.com/RomRider/apexcharts-card/issues/1211)) ([1b8fe5a](https://github.com/RomRider/apexcharts-card/commit/1b8fe5a8781b8394080f09727eb9a5b587337809)), closes [#1210](https://github.com/RomRider/apexcharts-card/issues/1210)
+* **offset:** with a month or year offset, each point lands on its own date ([#1214](https://github.com/RomRider/apexcharts-card/issues/1214)) ([82ba32c](https://github.com/RomRider/apexcharts-card/commit/82ba32cabcff137259b5d07fba617e1fd23f0ecf))
+* **rangeArea:** a band from two entities follows the series' group_by, and each edge can have its own ([#1215](https://github.com/RomRider/apexcharts-card/issues/1215)) ([d4a2d53](https://github.com/RomRider/apexcharts-card/commit/d4a2d530200ca299726015bbb42316a53ba27bbf)), closes [#1212](https://github.com/RomRider/apexcharts-card/issues/1212)
+
+## [2.4.0](https://github.com/RomRider/apexcharts-card/compare/v2.3.0...v2.4.0) (2026-12-10)
+
+### Features
+
+* **apex_config:** `EVAL:` code can read the states of any entity with `hass` ([#1167](https://github.com/RomRider/apexcharts-card/issues/1167)) ([31ed6e7](https://github.com/RomRider/apexcharts-card/commit/31ed6e7464a7cacc24e5a7caa10e1785aa6deab4)), closes [#615](https://github.com/RomRider/apexcharts-card/issues/615) [#338](https://github.com/RomRider/apexcharts-card/issues/338)
+* **card picker:** suggest the card for numeric entities ([#1090](https://github.com/RomRider/apexcharts-card/issues/1090)) ([ebcb81e](https://github.com/RomRider/apexcharts-card/commit/ebcb81e8e79eff8dd8b10dcf0281329d1dad712a))
+* **chart_type:** `timeline` shows the states of any entity over time, one row per entity ([#1170](https://github.com/RomRider/apexcharts-card/issues/1170)) ([bd0fd91](https://github.com/RomRider/apexcharts-card/commit/bd0fd9134ac89974d425c69bff68c6ddc71e96e9)), closes [#109](https://github.com/RomRider/apexcharts-card/issues/109)
+* **color_threshold:** a threshold `value` can be a percentage, an entity or `EVAL:` code ([#1175](https://github.com/RomRider/apexcharts-card/issues/1175)) ([a912f22](https://github.com/RomRider/apexcharts-card/commit/a912f221022040b2e6f13dea6db350857da4ac44)), closes [#312](https://github.com/RomRider/apexcharts-card/issues/312) [#657](https://github.com/RomRider/apexcharts-card/issues/657) [#595](https://github.com/RomRider/apexcharts-card/issues/595) [#268](https://github.com/RomRider/apexcharts-card/issues/268)
+* **extremas:** show the min label below the line ([#1189](https://github.com/RomRider/apexcharts-card/issues/1189)) ([6e905db](https://github.com/RomRider/apexcharts-card/commit/6e905db34288fb141d98ce5df48e4826318ca9f6)), closes [#1010](https://github.com/RomRider/apexcharts-card/issues/1010)
+* **group_by:** `align` draws each bucket at the start, middle or end of its period ([#1166](https://github.com/RomRider/apexcharts-card/issues/1166)) ([3bff548](https://github.com/RomRider/apexcharts-card/commit/3bff5480e0f92faf3d62c4fcac116f0898fc6271)), closes [#811](https://github.com/RomRider/apexcharts-card/issues/811) [#870](https://github.com/RomRider/apexcharts-card/issues/870)
+* **group_by:** month, year, week and day durations follow the calendar ([#1162](https://github.com/RomRider/apexcharts-card/issues/1162)) ([4594219](https://github.com/RomRider/apexcharts-card/commit/4594219ac6f768c1206432f993428dfae86d09aa))
+* **group_by:** new `increase` function for counters that reset ([#1198](https://github.com/RomRider/apexcharts-card/issues/1198)) ([3d55488](https://github.com/RomRider/apexcharts-card/commit/3d55488f59208353993a58100b389b4e85f1fa88)), closes [#1099](https://github.com/RomRider/apexcharts-card/issues/1099) [#636](https://github.com/RomRider/apexcharts-card/issues/636)
+* **group_by:** time_avg, the average weighted by how long each state lasted ([#1207](https://github.com/RomRider/apexcharts-card/issues/1207)) ([fe3df4c](https://github.com/RomRider/apexcharts-card/commit/fe3df4cdbed85686af1dd7b6a8b8e4d31f357afd))
+* **legend:** `legend_value` can show the value now, or the entity's own state ([#1173](https://github.com/RomRider/apexcharts-card/issues/1173)) ([80a2f8b](https://github.com/RomRider/apexcharts-card/commit/80a2f8bdc4aff544b2a89d599a090d5645cbb251)), closes [#828](https://github.com/RomRider/apexcharts-card/issues/828)
+* **locales:** add Tajik and match Home Assistant's regional languages ([#1188](https://github.com/RomRider/apexcharts-card/issues/1188)) ([61300ed](https://github.com/RomRider/apexcharts-card/commit/61300edd4cfbb9719fdb25cc893f2e3f0bded705))
+* **name:** show series names the same way as Home Assistant ([#1191](https://github.com/RomRider/apexcharts-card/issues/1191)) ([2e9d8cb](https://github.com/RomRider/apexcharts-card/commit/2e9d8cb15e2d5c288bc15c8a5fe6666b44ae684f))
+* **range_selector:** buttons or a dropdown to switch between periods, and arrows to go back in time ([#1178](https://github.com/RomRider/apexcharts-card/issues/1178)) ([0ef4dab](https://github.com/RomRider/apexcharts-card/commit/0ef4dabd9202c2b0fccdc997480de1ca3340ba3a)), closes [#620](https://github.com/RomRider/apexcharts-card/issues/620) [#1068](https://github.com/RomRider/apexcharts-card/issues/1068) [#871](https://github.com/RomRider/apexcharts-card/issues/871) [#735](https://github.com/RomRider/apexcharts-card/issues/735) [#628](https://github.com/RomRider/apexcharts-card/issues/628) [#344](https://github.com/RomRider/apexcharts-card/issues/344) [#290](https://github.com/RomRider/apexcharts-card/issues/290) [#439](https://github.com/RomRider/apexcharts-card/issues/439)
+* **rangeArea:** a band from the min to the max of long-term statistics ([#1179](https://github.com/RomRider/apexcharts-card/issues/1179)) ([f30a54c](https://github.com/RomRider/apexcharts-card/commit/f30a54c0507dfe0fdc3549670ed4f823db1865a1)), closes [#1101](https://github.com/RomRider/apexcharts-card/issues/1101) [#510](https://github.com/RomRider/apexcharts-card/issues/510) [#557](https://github.com/RomRider/apexcharts-card/issues/557) [#687](https://github.com/RomRider/apexcharts-card/issues/687) [#833](https://github.com/RomRider/apexcharts-card/issues/833) [#1046](https://github.com/RomRider/apexcharts-card/issues/1046)
+* **rangeArea:** draw a band from a data_generator ([#1203](https://github.com/RomRider/apexcharts-card/issues/1203)) ([020674c](https://github.com/RomRider/apexcharts-card/commit/020674c9b14be40472cc89d4d6f33f7eade3da6e))
+* **rangeArea:** draw the band between two entities or attributes ([#1204](https://github.com/RomRider/apexcharts-card/issues/1204)) ([3789a57](https://github.com/RomRider/apexcharts-card/commit/3789a573fe59c7bed06db24ed46a792a1ff0e054))
+* **series:** candlestick series, a candle per period from the history, statistics or a data_generator ([#1208](https://github.com/RomRider/apexcharts-card/issues/1208)) ([ab1a3ce](https://github.com/RomRider/apexcharts-card/commit/ab1a3ce10b42d1c04a4577ec9ca5de856096a6b6))
+* **span:** graph_span and offsets in months and years follow the calendar ([#1163](https://github.com/RomRider/apexcharts-card/issues/1163)) ([f29682c](https://github.com/RomRider/apexcharts-card/commit/f29682c07274e973e5665d3a202c8164e1bf1908))
+* **statistics:** read statistics that have no entity, like those imported by utility integrations ([#1177](https://github.com/RomRider/apexcharts-card/issues/1177)) ([0f829fb](https://github.com/RomRider/apexcharts-card/commit/0f829fbb44cdc83106494965c1c2aea7b546f23e)), closes [#707](https://github.com/RomRider/apexcharts-card/issues/707) [#663](https://github.com/RomRider/apexcharts-card/issues/663)
+* **yaxis:** `min` and `max` can follow an entity or be a function, with `hass` ([#1168](https://github.com/RomRider/apexcharts-card/issues/1168)) ([969d22e](https://github.com/RomRider/apexcharts-card/commit/969d22e0c1c260a45b74dd13d0a922386337a063)), closes [#27](https://github.com/RomRider/apexcharts-card/issues/27) [#1052](https://github.com/RomRider/apexcharts-card/issues/1052)
+
+### Bug Fixes
+
+* **actions:** a confirmation with exemptions works while Home Assistant is loading ([#1187](https://github.com/RomRider/apexcharts-card/issues/1187)) ([b98faf2](https://github.com/RomRider/apexcharts-card/commit/b98faf2424355cb4acc04c077ebff6f795b3b3b2))
+* **brush:** the brush draws the dashes of its own series ([#1172](https://github.com/RomRider/apexcharts-card/issues/1172)) ([8d9900c](https://github.com/RomRider/apexcharts-card/commit/8d9900c91f048db883990ff9553ad25e3517add0))
+* charts no longer stay empty after leaving a view while they load ([#1197](https://github.com/RomRider/apexcharts-card/issues/1197)) ([2a2f66c](https://github.com/RomRider/apexcharts-card/commit/2a2f66c2c3e0eb4770bafb3385454494622b4715))
+* **color_threshold:** area fills of every series change colour at the right values ([#1190](https://github.com/RomRider/apexcharts-card/issues/1190)) ([6532790](https://github.com/RomRider/apexcharts-card/commit/65327906864dd9a620ac10c9f034c6150b222296))
+* **color_threshold:** columns no longer get a grey border ([#1159](https://github.com/RomRider/apexcharts-card/issues/1159)) ([a0f7b23](https://github.com/RomRider/apexcharts-card/commit/a0f7b234d81a4c8b7204e52f69e015c587630ae2)), closes [#a8a8a8](https://github.com/RomRider/apexcharts-card/issues/a8a8a8) [#729](https://github.com/RomRider/apexcharts-card/issues/729)
+* **colors:** transparent and semi-transparent colors keep their transparency ([#1169](https://github.com/RomRider/apexcharts-card/issues/1169)) ([50e75ba](https://github.com/RomRider/apexcharts-card/commit/50e75bae2a0b13db76991d60b808d0f62668f936))
+* **column:** a single column is no longer drawn several days wide ([#1161](https://github.com/RomRider/apexcharts-card/issues/1161)) ([c595d65](https://github.com/RomRider/apexcharts-card/commit/c595d652edeee031e37e695b85d1c768b63c1673)), closes [#1130](https://github.com/RomRider/apexcharts-card/issues/1130)
+* **group_by:** start_with_last counts a state right on the bucket start, and ignores fill values ([#1206](https://github.com/RomRider/apexcharts-card/issues/1206)) ([b9d486f](https://github.com/RomRider/apexcharts-card/commit/b9d486f386ce77740a2b7fe7fa22c7b270691088)), closes [#340](https://github.com/RomRider/apexcharts-card/issues/340)
+* **layout:** the chart shrinks when the card gets narrower ([#1180](https://github.com/RomRider/apexcharts-card/issues/1180)) ([3b8b7e3](https://github.com/RomRider/apexcharts-card/commit/3b8b7e3bc7f0a7953d3889c61d6eb89054f31664))
+* **series:** show the unit again for series with a `show:` block ([#1158](https://github.com/RomRider/apexcharts-card/issues/1158)) ([d8dcfdf](https://github.com/RomRider/apexcharts-card/commit/d8dcfdf1167f93927575787169d52b219831bd80)), closes [#1157](https://github.com/RomRider/apexcharts-card/issues/1157)
+* **show:** before_now shows the last value when the data stops before now ([#1193](https://github.com/RomRider/apexcharts-card/issues/1193)) ([211a2da](https://github.com/RomRider/apexcharts-card/commit/211a2da4b1b653ac7daf283412504cdb1ed3e600))
+* the chart no longer misses a state change that comes during an update ([#1194](https://github.com/RomRider/apexcharts-card/issues/1194)) ([96987b3](https://github.com/RomRider/apexcharts-card/commit/96987b35fa411df3c41f08427aca2b21658b1851))
+* **yaxis:** `forceNiceScale` rounds the y-axis to nice values again ([#1165](https://github.com/RomRider/apexcharts-card/issues/1165)) ([452aa0f](https://github.com/RomRider/apexcharts-card/commit/452aa0f53be39b851d47a99e4f6cdcd4ba658553)), closes [#738](https://github.com/RomRider/apexcharts-card/issues/738)
+* **yaxis:** hiding a series keeps its y-axis, and stacked charts work with `yaxis` ([#1160](https://github.com/RomRider/apexcharts-card/issues/1160)) ([8c99d0a](https://github.com/RomRider/apexcharts-card/commit/8c99d0a0acd9dec5224c471634d1a41dfe3fe87d)), closes [#599](https://github.com/RomRider/apexcharts-card/issues/599) [#1031](https://github.com/RomRider/apexcharts-card/issues/1031) [#805](https://github.com/RomRider/apexcharts-card/issues/805) [#898](https://github.com/RomRider/apexcharts-card/issues/898) [#827](https://github.com/RomRider/apexcharts-card/issues/827)
+
+### Documentation
+
+* **group_by:** how to shift the buckets, for all series or a single one ([#1199](https://github.com/RomRider/apexcharts-card/issues/1199)) ([cc49682](https://github.com/RomRider/apexcharts-card/commit/cc496823c1f4b944220403590d5fbb108afbf4db))
+* **rangeArea:** a picture of the min/max band ([#1185](https://github.com/RomRider/apexcharts-card/issues/1185)) ([0da73cf](https://github.com/RomRider/apexcharts-card/commit/0da73cff090639569994b1a8cf746247a2386e64))
+
+## [2.4.0-dev.4](https://github.com/RomRider/apexcharts-card/compare/v2.4.0-dev.3...v2.4.0-dev.4) (2026-12-09)
+
+### Features
+
+* **card picker:** suggest the card for numeric entities ([#1090](https://github.com/RomRider/apexcharts-card/issues/1090)) ([ebcb81e](https://github.com/RomRider/apexcharts-card/commit/ebcb81e8e79eff8dd8b10dcf0281329d1dad712a))
+* **extremas:** show the min label below the line ([#1189](https://github.com/RomRider/apexcharts-card/issues/1189)) ([6e905db](https://github.com/RomRider/apexcharts-card/commit/6e905db34288fb141d98ce5df48e4826318ca9f6)), closes [#1010](https://github.com/RomRider/apexcharts-card/issues/1010)
+* **group_by:** new `increase` function for counters that reset ([#1198](https://github.com/RomRider/apexcharts-card/issues/1198)) ([3d55488](https://github.com/RomRider/apexcharts-card/commit/3d55488f59208353993a58100b389b4e85f1fa88)), closes [#1099](https://github.com/RomRider/apexcharts-card/issues/1099) [#636](https://github.com/RomRider/apexcharts-card/issues/636)
+* **locales:** add Tajik and match Home Assistant's regional languages ([#1188](https://github.com/RomRider/apexcharts-card/issues/1188)) ([61300ed](https://github.com/RomRider/apexcharts-card/commit/61300edd4cfbb9719fdb25cc893f2e3f0bded705))
+* **name:** show series names the same way as Home Assistant ([#1191](https://github.com/RomRider/apexcharts-card/issues/1191)) ([2e9d8cb](https://github.com/RomRider/apexcharts-card/commit/2e9d8cb15e2d5c288bc15c8a5fe6666b44ae684f))
+
+### Bug Fixes
+
+* **actions:** a confirmation with exemptions works while Home Assistant is loading ([#1187](https://github.com/RomRider/apexcharts-card/issues/1187)) ([b98faf2](https://github.com/RomRider/apexcharts-card/commit/b98faf2424355cb4acc04c077ebff6f795b3b3b2))
+* charts no longer stay empty after leaving a view while they load ([#1197](https://github.com/RomRider/apexcharts-card/issues/1197)) ([2a2f66c](https://github.com/RomRider/apexcharts-card/commit/2a2f66c2c3e0eb4770bafb3385454494622b4715))
+* **color_threshold:** area fills of every series change colour at the right values ([#1190](https://github.com/RomRider/apexcharts-card/issues/1190)) ([6532790](https://github.com/RomRider/apexcharts-card/commit/65327906864dd9a620ac10c9f034c6150b222296))
+* **layout:** the chart shrinks when the card gets narrower ([#1180](https://github.com/RomRider/apexcharts-card/issues/1180)) ([3b8b7e3](https://github.com/RomRider/apexcharts-card/commit/3b8b7e3bc7f0a7953d3889c61d6eb89054f31664))
+* **show:** before_now shows the last value when the data stops before now ([#1193](https://github.com/RomRider/apexcharts-card/issues/1193)) ([211a2da](https://github.com/RomRider/apexcharts-card/commit/211a2da4b1b653ac7daf283412504cdb1ed3e600))
+* the chart no longer misses a state change that comes during an update ([#1194](https://github.com/RomRider/apexcharts-card/issues/1194)) ([96987b3](https://github.com/RomRider/apexcharts-card/commit/96987b35fa411df3c41f08427aca2b21658b1851))
+
+### Documentation
+
+* **group_by:** how to shift the buckets, for all series or a single one ([#1199](https://github.com/RomRider/apexcharts-card/issues/1199)) ([cc49682](https://github.com/RomRider/apexcharts-card/commit/cc496823c1f4b944220403590d5fbb108afbf4db))
+* **rangeArea:** a picture of the min/max band ([#1185](https://github.com/RomRider/apexcharts-card/issues/1185)) ([0da73cf](https://github.com/RomRider/apexcharts-card/commit/0da73cff090639569994b1a8cf746247a2386e64))
+
+## [2.4.0-dev.3](https://github.com/RomRider/apexcharts-card/compare/v2.4.0-dev.2...v2.4.0-dev.3) (2026-12-09)
+
+### Features
+
+* **color_threshold:** a threshold `value` can be a percentage, an entity or `EVAL:` code ([#1175](https://github.com/RomRider/apexcharts-card/issues/1175)) ([a912f22](https://github.com/RomRider/apexcharts-card/commit/a912f221022040b2e6f13dea6db350857da4ac44)), closes [#312](https://github.com/RomRider/apexcharts-card/issues/312) [#657](https://github.com/RomRider/apexcharts-card/issues/657) [#595](https://github.com/RomRider/apexcharts-card/issues/595) [#268](https://github.com/RomRider/apexcharts-card/issues/268)
+* **legend:** `legend_value` can show the value now, or the entity's own state ([#1173](https://github.com/RomRider/apexcharts-card/issues/1173)) ([80a2f8b](https://github.com/RomRider/apexcharts-card/commit/80a2f8bdc4aff544b2a89d599a090d5645cbb251)), closes [#828](https://github.com/RomRider/apexcharts-card/issues/828)
+* **range_selector:** buttons or a dropdown to switch between periods, and arrows to go back in time ([#1178](https://github.com/RomRider/apexcharts-card/issues/1178)) ([0ef4dab](https://github.com/RomRider/apexcharts-card/commit/0ef4dabd9202c2b0fccdc997480de1ca3340ba3a)), closes [#620](https://github.com/RomRider/apexcharts-card/issues/620) [#1068](https://github.com/RomRider/apexcharts-card/issues/1068) [#871](https://github.com/RomRider/apexcharts-card/issues/871) [#735](https://github.com/RomRider/apexcharts-card/issues/735) [#628](https://github.com/RomRider/apexcharts-card/issues/628) [#344](https://github.com/RomRider/apexcharts-card/issues/344) [#290](https://github.com/RomRider/apexcharts-card/issues/290) [#439](https://github.com/RomRider/apexcharts-card/issues/439)
+* **rangeArea:** a band from the min to the max of long-term statistics ([#1179](https://github.com/RomRider/apexcharts-card/issues/1179)) ([f30a54c](https://github.com/RomRider/apexcharts-card/commit/f30a54c0507dfe0fdc3549670ed4f823db1865a1)), closes [#1101](https://github.com/RomRider/apexcharts-card/issues/1101) [#510](https://github.com/RomRider/apexcharts-card/issues/510) [#557](https://github.com/RomRider/apexcharts-card/issues/557) [#687](https://github.com/RomRider/apexcharts-card/issues/687) [#833](https://github.com/RomRider/apexcharts-card/issues/833) [#1046](https://github.com/RomRider/apexcharts-card/issues/1046)
+* **statistics:** read statistics that have no entity, like those imported by utility integrations ([#1177](https://github.com/RomRider/apexcharts-card/issues/1177)) ([0f829fb](https://github.com/RomRider/apexcharts-card/commit/0f829fbb44cdc83106494965c1c2aea7b546f23e)), closes [#707](https://github.com/RomRider/apexcharts-card/issues/707) [#663](https://github.com/RomRider/apexcharts-card/issues/663)
+
+### Bug Fixes
+
+* **brush:** the brush draws the dashes of its own series ([#1172](https://github.com/RomRider/apexcharts-card/issues/1172)) ([8d9900c](https://github.com/RomRider/apexcharts-card/commit/8d9900c91f048db883990ff9553ad25e3517add0))
+
+## [2.4.0-dev.2](https://github.com/RomRider/apexcharts-card/compare/v2.4.0-dev.1...v2.4.0-dev.2) (2026-12-09)
+
+### Features
+
+* **apex_config:** `EVAL:` code can read the states of any entity with `hass` ([#1167](https://github.com/RomRider/apexcharts-card/issues/1167)) ([31ed6e7](https://github.com/RomRider/apexcharts-card/commit/31ed6e7464a7cacc24e5a7caa10e1785aa6deab4)), closes [#615](https://github.com/RomRider/apexcharts-card/issues/615) [#338](https://github.com/RomRider/apexcharts-card/issues/338)
+* **chart_type:** `timeline` shows the states of any entity over time, one row per entity ([#1170](https://github.com/RomRider/apexcharts-card/issues/1170)) ([bd0fd91](https://github.com/RomRider/apexcharts-card/commit/bd0fd9134ac89974d425c69bff68c6ddc71e96e9)), closes [#109](https://github.com/RomRider/apexcharts-card/issues/109)
+* **yaxis:** `min` and `max` can follow an entity or be a function, with `hass` ([#1168](https://github.com/RomRider/apexcharts-card/issues/1168)) ([969d22e](https://github.com/RomRider/apexcharts-card/commit/969d22e0c1c260a45b74dd13d0a922386337a063)), closes [#27](https://github.com/RomRider/apexcharts-card/issues/27) [#1052](https://github.com/RomRider/apexcharts-card/issues/1052)
+
+### Bug Fixes
+
+* **colors:** transparent and semi-transparent colors keep their transparency ([#1169](https://github.com/RomRider/apexcharts-card/issues/1169)) ([50e75ba](https://github.com/RomRider/apexcharts-card/commit/50e75bae2a0b13db76991d60b808d0f62668f936))
+
+## [2.4.0-dev.1](https://github.com/RomRider/apexcharts-card/compare/v2.3.0...v2.4.0-dev.1) (2026-12-09)
+
+### Features
+
+* **group_by:** `align` draws each bucket at the start, middle or end of its period ([#1166](https://github.com/RomRider/apexcharts-card/issues/1166)) ([3bff548](https://github.com/RomRider/apexcharts-card/commit/3bff5480e0f92faf3d62c4fcac116f0898fc6271)), closes [#811](https://github.com/RomRider/apexcharts-card/issues/811) [#870](https://github.com/RomRider/apexcharts-card/issues/870)
+* **group_by:** month, year, week and day durations follow the calendar ([#1162](https://github.com/RomRider/apexcharts-card/issues/1162)) ([4594219](https://github.com/RomRider/apexcharts-card/commit/4594219ac6f768c1206432f993428dfae86d09aa))
+* **span:** graph_span and offsets in months and years follow the calendar ([#1163](https://github.com/RomRider/apexcharts-card/issues/1163)) ([f29682c](https://github.com/RomRider/apexcharts-card/commit/f29682c07274e973e5665d3a202c8164e1bf1908))
+
+### Bug Fixes
+
+* **color_threshold:** columns no longer get a grey border ([#1159](https://github.com/RomRider/apexcharts-card/issues/1159)) ([a0f7b23](https://github.com/RomRider/apexcharts-card/commit/a0f7b234d81a4c8b7204e52f69e015c587630ae2)), closes [#a8a8a8](https://github.com/RomRider/apexcharts-card/issues/a8a8a8) [#729](https://github.com/RomRider/apexcharts-card/issues/729)
+* **column:** a single column is no longer drawn several days wide ([#1161](https://github.com/RomRider/apexcharts-card/issues/1161)) ([c595d65](https://github.com/RomRider/apexcharts-card/commit/c595d652edeee031e37e695b85d1c768b63c1673)), closes [#1130](https://github.com/RomRider/apexcharts-card/issues/1130)
+* **series:** show the unit again for series with a `show:` block ([#1158](https://github.com/RomRider/apexcharts-card/issues/1158)) ([d8dcfdf](https://github.com/RomRider/apexcharts-card/commit/d8dcfdf1167f93927575787169d52b219831bd80)), closes [#1157](https://github.com/RomRider/apexcharts-card/issues/1157)
+* **yaxis:** `forceNiceScale` rounds the y-axis to nice values again ([#1165](https://github.com/RomRider/apexcharts-card/issues/1165)) ([452aa0f](https://github.com/RomRider/apexcharts-card/commit/452aa0f53be39b851d47a99e4f6cdcd4ba658553)), closes [#738](https://github.com/RomRider/apexcharts-card/issues/738)
+* **yaxis:** hiding a series keeps its y-axis, and stacked charts work with `yaxis` ([#1160](https://github.com/RomRider/apexcharts-card/issues/1160)) ([8c99d0a](https://github.com/RomRider/apexcharts-card/commit/8c99d0a0acd9dec5224c471634d1a41dfe3fe87d)), closes [#599](https://github.com/RomRider/apexcharts-card/issues/599) [#1031](https://github.com/RomRider/apexcharts-card/issues/1031) [#805](https://github.com/RomRider/apexcharts-card/issues/805) [#898](https://github.com/RomRider/apexcharts-card/issues/898) [#827](https://github.com/RomRider/apexcharts-card/issues/827)
+
+## [2.3.0](https://github.com/RomRider/apexcharts-card/compare/v2.2.4...v2.3.0) (2026-12-08)
+
+### Features
+
+* **series:** show unit before the value with `unit: before_value` ([#949](https://github.com/RomRider/apexcharts-card/issues/949)) ([97447eb](https://github.com/RomRider/apexcharts-card/commit/97447eb5d1856aa4bd395c19af80c11add0d1fbc))
+
+### Bug Fixes
+
+* **actions:** header and title actions work again when a hold action is set, with Home Assistant's ripple ([#1149](https://github.com/RomRider/apexcharts-card/issues/1149)) ([3e489ea](https://github.com/RomRider/apexcharts-card/commit/3e489ea4f5abb4f633d266faec440e630f88a070))
+* **apex_config:** an empty key in apex_config no longer breaks the card ([#1144](https://github.com/RomRider/apexcharts-card/issues/1144)) ([6c69703](https://github.com/RomRider/apexcharts-card/commit/6c69703300016f2719359ff417a11e403ccae2bd))
+* **apex_config:** arrays replace the card's defaults instead of being appended ([#1140](https://github.com/RomRider/apexcharts-card/issues/1140)) ([da5746c](https://github.com/RomRider/apexcharts-card/commit/da5746c333ab1a88f6e40a9321976815387eeeae))
+* **brush:** brush series keep their own colours ([#1141](https://github.com/RomRider/apexcharts-card/issues/1141)) ([04f5be5](https://github.com/RomRider/apexcharts-card/commit/04f5be583708c142e76b6d533bab45dd163738bd))
+* **brush:** keep the main chart on the brush selection across data refreshes ([#1114](https://github.com/RomRider/apexcharts-card/issues/1114)) ([7b69b47](https://github.com/RomRider/apexcharts-card/commit/7b69b4741daefb2d80b8e5a7e7a48e3f5c51bbf0)), closes [#1113](https://github.com/RomRider/apexcharts-card/issues/1113) [#954](https://github.com/RomRider/apexcharts-card/issues/954) [#1041](https://github.com/RomRider/apexcharts-card/issues/1041)
+* **build:** load on older browsers and devices ([#1152](https://github.com/RomRider/apexcharts-card/issues/1152)) ([f29efb2](https://github.com/RomRider/apexcharts-card/commit/f29efb20856b3034ab6ff7677ccb67f4cbfabf45))
+* Card sometimes not updating in edit mode introduced in 2.2.3 ([e18c69f](https://github.com/RomRider/apexcharts-card/commit/e18c69f1021a10e5207ed1da6d9f754d90847c09))
+* card stuck loading forever with `update_interval` ([#1132](https://github.com/RomRider/apexcharts-card/issues/1132)) ([ca8c1e4](https://github.com/RomRider/apexcharts-card/commit/ca8c1e4e3076f82fb504646a599c3b383c1b87eb)), closes [#1120](https://github.com/RomRider/apexcharts-card/issues/1120)
+* changes to the card's configuration now show up without reloading the page ([#1121](https://github.com/RomRider/apexcharts-card/issues/1121)) ([#1136](https://github.com/RomRider/apexcharts-card/issues/1136)) ([2b0dc9d](https://github.com/RomRider/apexcharts-card/commit/2b0dc9df6ad9dec3a516bd6a2dcf6c62be0a595c))
+* charts no longer stay in memory after leaving or saving a dashboard ([#1108](https://github.com/RomRider/apexcharts-card/issues/1108)) ([f811d1b](https://github.com/RomRider/apexcharts-card/commit/f811d1bb1218bd02062994682766895698fc6c58)), closes [#1107](https://github.com/RomRider/apexcharts-card/issues/1107)
+* **color_threshold:** colours land on the right values in charts, headers and area fills ([#1148](https://github.com/RomRider/apexcharts-card/issues/1148)) ([4c29b59](https://github.com/RomRider/apexcharts-card/commit/4c29b5927fb712af35da3c35cec99b09fa904ecd)), closes [#1111](https://github.com/RomRider/apexcharts-card/issues/1111) [#1124](https://github.com/RomRider/apexcharts-card/issues/1124) [#998](https://github.com/RomRider/apexcharts-card/issues/998) [#1035](https://github.com/RomRider/apexcharts-card/issues/1035) [#194](https://github.com/RomRider/apexcharts-card/issues/194) [#1112](https://github.com/RomRider/apexcharts-card/issues/1112)
+* **colour:** resolve every colour from the card's own element ([#1125](https://github.com/RomRider/apexcharts-card/issues/1125)) ([939967b](https://github.com/RomRider/apexcharts-card/commit/939967bb936fbb65bc50d4d3812b6a7d0c30bcdb)), closes [#1123](https://github.com/RomRider/apexcharts-card/issues/1123) [#000000](https://github.com/RomRider/apexcharts-card/issues/000000) [#1123](https://github.com/RomRider/apexcharts-card/issues/1123) [#1123](https://github.com/RomRider/apexcharts-card/issues/1123)
+* **config:** accept the disabled, uix and Linked Lovelace (ll_*) options ([#1142](https://github.com/RomRider/apexcharts-card/issues/1142)) ([1b47164](https://github.com/RomRider/apexcharts-card/commit/1b47164d27436969a348eb3ba6024e32cf2f7d87)), closes [#997](https://github.com/RomRider/apexcharts-card/issues/997)
+* **format:** follow the "1'234'567.89" number format of the user profile ([#1155](https://github.com/RomRider/apexcharts-card/issues/1155)) ([8833196](https://github.com/RomRider/apexcharts-card/commit/8833196f51211a61d2ab731653add00a7d15fb0e)), closes [#1122](https://github.com/RomRider/apexcharts-card/issues/1122)
+* **formatters:** tooltips, legends and data labels follow name, unit and number format changes ([#1151](https://github.com/RomRider/apexcharts-card/issues/1151)) ([c958434](https://github.com/RomRider/apexcharts-card/commit/c958434f968631d3ec80bb4f0f73197e5e79ae80))
+* **header:** show N/A instead of NaN for unavailable states with in_header: raw ([#1145](https://github.com/RomRider/apexcharts-card/issues/1145)) ([d9091fa](https://github.com/RomRider/apexcharts-card/commit/d9091fa3d04ff14ce3be877f5d0691999bb01656))
+* **performance:** charts with very large histories no longer fail to draw or freeze ([#1147](https://github.com/RomRider/apexcharts-card/issues/1147)) ([0114e56](https://github.com/RomRider/apexcharts-card/commit/0114e561a8ce747794034bb81ee41b0c6ed2873f))
+* **series:** `float_precision` will enforce the number of digits of the fraction ([#947](https://github.com/RomRider/apexcharts-card/issues/947)) ([59dea8f](https://github.com/RomRider/apexcharts-card/commit/59dea8fbb1607cf75ffe2e05ba6f01cdddeb1bcb)), closes [#841](https://github.com/RomRider/apexcharts-card/issues/841)
+* **series:** a series no longer stops updating after a network error or a failing data_generator ([#1127](https://github.com/RomRider/apexcharts-card/issues/1127)) ([ec5ddd3](https://github.com/RomRider/apexcharts-card/commit/ec5ddd3bbccc330113e56233d52eca6a112f9f4d))
+* stacked line and area series stack again ([#1137](https://github.com/RomRider/apexcharts-card/issues/1137)) ([fed1ec0](https://github.com/RomRider/apexcharts-card/commit/fed1ec07af706f7350bd000e05344cda97b9f5a8)), closes [#730](https://github.com/RomRider/apexcharts-card/issues/730) [#746](https://github.com/RomRider/apexcharts-card/issues/746) [#665](https://github.com/RomRider/apexcharts-card/issues/665) [#788](https://github.com/RomRider/apexcharts-card/issues/788)
+* **style:** tooltips unreadable with the new ApexCharts.js, use Home Assistant theme colors again ([#1135](https://github.com/RomRider/apexcharts-card/issues/1135)) ([5c61bfe](https://github.com/RomRider/apexcharts-card/commit/5c61bfe337edac517eb064c58a9fdb70a67d23ae))
+* **timezone:** keep times right across DST changes when using the server time zone ([#1146](https://github.com/RomRider/apexcharts-card/issues/1146)) ([c4381a7](https://github.com/RomRider/apexcharts-card/commit/c4381a7afc98fdbc738f79a7e1d8fdb7f8f28bd3))
+* **yaxis:** align_to rounds a negative max to the right value ([#1139](https://github.com/RomRider/apexcharts-card/issues/1139)) ([ccd9e3d](https://github.com/RomRider/apexcharts-card/commit/ccd9e3d883fea0ca3900c111784363956a3abcd9))
+
+### Documentation
+
+* remove the archived notice from the README ([#1133](https://github.com/RomRider/apexcharts-card/issues/1133)) ([ba509f9](https://github.com/RomRider/apexcharts-card/commit/ba509f98bc4b108a639ed31d64e162200365e3e9))
+
+## [2.3.0-dev.1](https://github.com/RomRider/apexcharts-card/compare/v2.2.3...v2.3.0-dev.1) (2026-12-08)
+
+### Features
+
+* **series:** show unit before the value with `unit: before_value` ([#949](https://github.com/RomRider/apexcharts-card/issues/949)) ([97447eb](https://github.com/RomRider/apexcharts-card/commit/97447eb5d1856aa4bd395c19af80c11add0d1fbc))
+
+### Bug Fixes
+
+* **actions:** header and title actions work again when a hold action is set, with Home Assistant's ripple ([#1149](https://github.com/RomRider/apexcharts-card/issues/1149)) ([3e489ea](https://github.com/RomRider/apexcharts-card/commit/3e489ea4f5abb4f633d266faec440e630f88a070))
+* **apex_config:** an empty key in apex_config no longer breaks the card ([#1144](https://github.com/RomRider/apexcharts-card/issues/1144)) ([6c69703](https://github.com/RomRider/apexcharts-card/commit/6c69703300016f2719359ff417a11e403ccae2bd))
+* **apex_config:** arrays replace the card's defaults instead of being appended ([#1140](https://github.com/RomRider/apexcharts-card/issues/1140)) ([da5746c](https://github.com/RomRider/apexcharts-card/commit/da5746c333ab1a88f6e40a9321976815387eeeae))
+* **brush:** brush series keep their own colours ([#1141](https://github.com/RomRider/apexcharts-card/issues/1141)) ([04f5be5](https://github.com/RomRider/apexcharts-card/commit/04f5be583708c142e76b6d533bab45dd163738bd))
+* **brush:** keep the main chart on the brush selection across data refreshes ([#1114](https://github.com/RomRider/apexcharts-card/issues/1114)) ([7b69b47](https://github.com/RomRider/apexcharts-card/commit/7b69b4741daefb2d80b8e5a7e7a48e3f5c51bbf0)), closes [#1113](https://github.com/RomRider/apexcharts-card/issues/1113) [#954](https://github.com/RomRider/apexcharts-card/issues/954) [#1041](https://github.com/RomRider/apexcharts-card/issues/1041)
+* **build:** load on older browsers and devices ([#1152](https://github.com/RomRider/apexcharts-card/issues/1152)) ([f29efb2](https://github.com/RomRider/apexcharts-card/commit/f29efb20856b3034ab6ff7677ccb67f4cbfabf45))
+* Card sometimes not updating in edit mode introduced in 2.2.3 ([e18c69f](https://github.com/RomRider/apexcharts-card/commit/e18c69f1021a10e5207ed1da6d9f754d90847c09))
+* card stuck loading forever with `update_interval` ([#1132](https://github.com/RomRider/apexcharts-card/issues/1132)) ([ca8c1e4](https://github.com/RomRider/apexcharts-card/commit/ca8c1e4e3076f82fb504646a599c3b383c1b87eb)), closes [#1120](https://github.com/RomRider/apexcharts-card/issues/1120)
+* changes to the card's configuration now show up without reloading the page ([#1121](https://github.com/RomRider/apexcharts-card/issues/1121)) ([#1136](https://github.com/RomRider/apexcharts-card/issues/1136)) ([2b0dc9d](https://github.com/RomRider/apexcharts-card/commit/2b0dc9df6ad9dec3a516bd6a2dcf6c62be0a595c))
+* charts no longer stay in memory after leaving or saving a dashboard ([#1108](https://github.com/RomRider/apexcharts-card/issues/1108)) ([f811d1b](https://github.com/RomRider/apexcharts-card/commit/f811d1bb1218bd02062994682766895698fc6c58)), closes [#1107](https://github.com/RomRider/apexcharts-card/issues/1107)
+* **color_threshold:** colours land on the right values in charts, headers and area fills ([#1148](https://github.com/RomRider/apexcharts-card/issues/1148)) ([4c29b59](https://github.com/RomRider/apexcharts-card/commit/4c29b5927fb712af35da3c35cec99b09fa904ecd)), closes [#1111](https://github.com/RomRider/apexcharts-card/issues/1111) [#1124](https://github.com/RomRider/apexcharts-card/issues/1124) [#998](https://github.com/RomRider/apexcharts-card/issues/998) [#1035](https://github.com/RomRider/apexcharts-card/issues/1035) [#194](https://github.com/RomRider/apexcharts-card/issues/194) [#1112](https://github.com/RomRider/apexcharts-card/issues/1112)
+* **colour:** resolve every colour from the card's own element ([#1125](https://github.com/RomRider/apexcharts-card/issues/1125)) ([939967b](https://github.com/RomRider/apexcharts-card/commit/939967bb936fbb65bc50d4d3812b6a7d0c30bcdb)), closes [#1123](https://github.com/RomRider/apexcharts-card/issues/1123) [#000000](https://github.com/RomRider/apexcharts-card/issues/000000) [#1123](https://github.com/RomRider/apexcharts-card/issues/1123) [#1123](https://github.com/RomRider/apexcharts-card/issues/1123)
+* **config:** accept the disabled, uix and Linked Lovelace (ll_*) options ([#1142](https://github.com/RomRider/apexcharts-card/issues/1142)) ([1b47164](https://github.com/RomRider/apexcharts-card/commit/1b47164d27436969a348eb3ba6024e32cf2f7d87)), closes [#997](https://github.com/RomRider/apexcharts-card/issues/997)
+* **format:** follow the "1'234'567.89" number format of the user profile ([#1155](https://github.com/RomRider/apexcharts-card/issues/1155)) ([8833196](https://github.com/RomRider/apexcharts-card/commit/8833196f51211a61d2ab731653add00a7d15fb0e)), closes [#1122](https://github.com/RomRider/apexcharts-card/issues/1122)
+* **formatters:** tooltips, legends and data labels follow name, unit and number format changes ([#1151](https://github.com/RomRider/apexcharts-card/issues/1151)) ([c958434](https://github.com/RomRider/apexcharts-card/commit/c958434f968631d3ec80bb4f0f73197e5e79ae80))
+* **header:** show N/A instead of NaN for unavailable states with in_header: raw ([#1145](https://github.com/RomRider/apexcharts-card/issues/1145)) ([d9091fa](https://github.com/RomRider/apexcharts-card/commit/d9091fa3d04ff14ce3be877f5d0691999bb01656))
+* **performance:** charts with very large histories no longer fail to draw or freeze ([#1147](https://github.com/RomRider/apexcharts-card/issues/1147)) ([0114e56](https://github.com/RomRider/apexcharts-card/commit/0114e561a8ce747794034bb81ee41b0c6ed2873f))
+* **series:** `float_precision` will enforce the number of digits of the fraction ([#947](https://github.com/RomRider/apexcharts-card/issues/947)) ([59dea8f](https://github.com/RomRider/apexcharts-card/commit/59dea8fbb1607cf75ffe2e05ba6f01cdddeb1bcb)), closes [#841](https://github.com/RomRider/apexcharts-card/issues/841)
+* **series:** a series no longer stops updating after a network error or a failing data_generator ([#1127](https://github.com/RomRider/apexcharts-card/issues/1127)) ([ec5ddd3](https://github.com/RomRider/apexcharts-card/commit/ec5ddd3bbccc330113e56233d52eca6a112f9f4d))
+* stacked line and area series stack again ([#1137](https://github.com/RomRider/apexcharts-card/issues/1137)) ([fed1ec0](https://github.com/RomRider/apexcharts-card/commit/fed1ec07af706f7350bd000e05344cda97b9f5a8)), closes [#730](https://github.com/RomRider/apexcharts-card/issues/730) [#746](https://github.com/RomRider/apexcharts-card/issues/746) [#665](https://github.com/RomRider/apexcharts-card/issues/665) [#788](https://github.com/RomRider/apexcharts-card/issues/788)
+* **style:** tooltips unreadable with the new ApexCharts.js, use Home Assistant theme colors again ([#1135](https://github.com/RomRider/apexcharts-card/issues/1135)) ([5c61bfe](https://github.com/RomRider/apexcharts-card/commit/5c61bfe337edac517eb064c58a9fdb70a67d23ae))
+* **timezone:** keep times right across DST changes when using the server time zone ([#1146](https://github.com/RomRider/apexcharts-card/issues/1146)) ([c4381a7](https://github.com/RomRider/apexcharts-card/commit/c4381a7afc98fdbc738f79a7e1d8fdb7f8f28bd3))
+* **yaxis:** align_to rounds a negative max to the right value ([#1139](https://github.com/RomRider/apexcharts-card/issues/1139)) ([ccd9e3d](https://github.com/RomRider/apexcharts-card/commit/ccd9e3d883fea0ca3900c111784363956a3abcd9))
+
 ## [2.2.8](https://github.com/darek-margas/apexcharts-card/compare/v2.2.7...v2.2.8) (2026-12-06)
 
 From upstream's unreleased `dev` branch (cherry-picked, original authors kept):

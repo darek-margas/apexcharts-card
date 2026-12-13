@@ -396,6 +396,10 @@ export default class ApexCharts {
    * Destroy the chart instance by removing all elements which also clean up event listeners on those elements.
    */
   destroy() {
+    // apexcharts-card: a destroyed chart must not draw again. An update or a resize that was
+    // pending would put its old SVG back into the element, over a new chart drawn there.
+    this.destroyed = true
+    clearTimeout(this.w.globals.resizeTimer)
     window.removeEventListener('resize', this.windowResizeHandler)
 
     removeResizeListener(this.el.parentNode, this.parentResizeHandler)
@@ -426,6 +430,13 @@ export default class ApexCharts {
     overwriteInitialConfig = true
   ) {
     const w = this.w
+
+    // apexcharts-card: a top-level key set to undefined means "not set", not "remove the defaults".
+    if (options && typeof options === 'object') {
+      options = Object.fromEntries(
+        Object.entries(options).filter(([, v]) => v !== undefined)
+      )
+    }
 
     // when called externally, clear some global variables
     // fixes apexcharts.js#1488
@@ -539,15 +550,10 @@ export default class ApexCharts {
 
   update(options) {
     return new Promise((resolve, reject) => {
-      if (
-        this.lastUpdateOptions &&
-        JSON.stringify(this.lastUpdateOptions) === JSON.stringify(options)
-      ) {
-        // Options are identical, skip the update
-        return resolve(this)
-      }
-
-      this.lastUpdateOptions = Utils.clone(options)
+      if (this.destroyed) return resolve(this)
+      // apexcharts-card: no "identical options" check here. updateOptions() already makes it, stores the
+      // options and hands this method the same object, so a second check always matched and skipped the
+      // redraw whenever the options were not rewritten on the way (pie, donut and radialBar series).
 
       new Destroy(this.ctx).clear({ isUpdating: true })
 
@@ -672,6 +678,15 @@ export default class ApexCharts {
 
   highlightSeries(seriesName) {
     this.series.highlightSeries(seriesName)
+  }
+
+  /**
+   * apexcharts-card: the chart's state as last drawn: axis ranges, sizes, series and config.
+   * The card reads minX/maxX, minYArr/maxYArr, gridHeight, series, seriesYAxisReverseMap and config.
+   */
+  getState() {
+    const w = this.w
+    return { ...w.globals, config: w.config }
   }
 
   isSeriesHidden(seriesName) {

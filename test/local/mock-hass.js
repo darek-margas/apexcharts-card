@@ -95,6 +95,27 @@ const ENTITIES = {
     value: (t, n) => (Math.floor(t / HOUR) % 4 === 1 ? null : 400 + 300 * n),
     precision: 0,
   },
+  'sensor.outside_temperature_min': {
+    name: 'Outside min',
+    unit: '°C',
+    step: 15 * MIN,
+    value: (t, n) => 3 + 3 * Math.sin((2 * Math.PI * (hourOfDay(t) - 14)) / 24) + (n - 0.5),
+    precision: 1,
+  },
+  'sensor.outside_temperature_max': {
+    name: 'Outside max',
+    unit: '°C',
+    step: 15 * MIN,
+    value: (t, n) => 9 + 4 * Math.sin((2 * Math.PI * (hourOfDay(t) - 14)) / 24) + (n - 0.5),
+    precision: 1,
+  },
+  'binary_sensor.front_door': {
+    name: 'Front door',
+    step: 20 * MIN,
+    // Open now and then during the day, closed at night.
+    state: (t, n) => (hourOfDay(t) > 7 && hourOfDay(t) < 22 && n > 0.75 ? 'on' : 'off'),
+    attributes: () => ({ device_class: 'door' }),
+  },
   'weather.home': {
     name: 'Home',
     step: 10 * MIN,

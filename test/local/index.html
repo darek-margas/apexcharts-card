@@ -109,9 +109,11 @@
       const only = params.get('s');
       // ?right=<name> compares against test/local/upstream/<name>.js instead of the 2.2.4 release.
       const right = params.get('right') || 'upstream';
-      if (right !== 'upstream') {
+      // ?left=<name> puts test/local/upstream/<name>.js on the left instead of dist/.
+      const left = params.get('left') || 'local';
+      if (right !== 'upstream' || left !== 'local') {
         document.getElementById('right-label').textContent = right;
-        document.getElementById('legend').textContent = `left: this fork (dist/) · right: test/local/upstream/${right}.js`;
+        document.getElementById('legend').textContent = `left: ${left === 'local' ? 'this fork (dist/)' : left} · right: ${right}`;
       }
       const rows = document.getElementById('rows');
       const frames = new Map();
@@ -119,8 +121,8 @@
 
       for (const s of scenarios.filter((x) => !only || x.id === only)) {
         const tr = document.createElement('tr');
-        tr.innerHTML = `<th class="scenario"><a href="?s=${s.id}${right !== 'upstream' ? '&right=' + right : ''}">${s.title}</a><code>${s.id}</code></th>`;
-        for (const build of ['local', right]) {
+        tr.innerHTML = `<th class="scenario"><a href="?s=${s.id}${right !== 'upstream' ? '&right=' + right : ''}${left !== 'local' ? '&left=' + left : ''}">${s.title}</a><code>${s.id}</code></th>`;
+        for (const build of [left, right]) {
           const td = document.createElement('td');
           const f = document.createElement('iframe');
           f.src = `card.html?build=${build}&s=${s.id}`;
