@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import GraphEntry from './graphEntry';
+import GraphEntry, { generatedTimestamps } from './graphEntry';
 import { moment } from './const';
 import { EntityCachePoints, EntityEntryCache, HistoryBuckets } from './types';
 
@@ -459,6 +459,30 @@ describe('GraphEntry data_generator errors', () => {
     await expect(entry._generateData(new Date(T0), new Date(T0 + HOUR))).rejects.toThrow(
       `TypeError: boom in 'throw new TypeError("boom");'`,
     );
+  });
+});
+
+describe('GraphEntry data_generator timestamps', () => {
+  it('turns Date and string times into milliseconds, so time_delta adds instead of joining strings', async () => {
+    const entry = makeEntry(
+      {},
+      {
+        data_generator: `return [[new Date(${T0}), 1], [new Date(${T0 + HOUR}).toISOString(), 2], [${T0 + 2 * HOUR}, 3]];`,
+      },
+    );
+    const history = await entry._generateData(new Date(T0), new Date(T0 + 3 * HOUR));
+    expect(history.data).toEqual([
+      [T0, 1],
+      [T0 + HOUR, 2],
+      [T0 + 2 * HOUR, 3],
+    ]);
+    expect(history.data[0][0] + 900000).toBe(T0 + 900000);
+  });
+
+  it('keeps the value part of each point, ranges and candles included', () => {
+    expect(generatedTimestamps([[new Date(T0), [1, 2]]])).toEqual([[T0, [1, 2]]]);
+    expect(generatedTimestamps([[new Date(T0), 1, 2, 3, 4]])).toEqual([[T0, 1, 2, 3, 4]]);
+    expect(generatedTimestamps(undefined)).toBeUndefined();
   });
 });
 

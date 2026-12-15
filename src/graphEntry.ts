@@ -47,6 +47,19 @@ const STATISTICS_MIDDLE: Partial<Record<StatisticsPeriod, number>> = {
 };
 const STATISTICS_MIDDLE_MONTH = 1296000000; // 15d
 
+// A data_generator may return the time of a point as a Date or a date string, as the README's examples do.
+// The card adds offsets to it (time_delta, offset), which with a Date joins strings instead of adding:
+// "Wed Dec 16 2026 ... (AEDT)900000". Chromium still parses that, Firefox does not and draws nothing.
+export function generatedTimestamps<T>(data: T): T {
+  if (!Array.isArray(data)) return data;
+  return data.map((point) => {
+    if (!Array.isArray(point) || typeof point[0] === 'number' || point[0] === null || point[0] === undefined) {
+      return point;
+    }
+    return [new Date(point[0]).getTime(), ...point.slice(1)];
+  }) as T;
+}
+
 // Lowest and highest points of a history between start and end
 function minMaxOf(
   history: EntityCachePoints,
@@ -611,7 +624,7 @@ export default class GraphEntry {
       span: 0,
       card_version: pjson.version,
       last_fetched: new Date(),
-      data,
+      data: generatedTimestamps(data),
     };
   }
 

@@ -1,3 +1,9 @@
+## [2.5.3](https://github.com/darek-margas/apexcharts-card/compare/v2.5.2...v2.5.3) (2026-12-16), this fork
+
+### Bug Fixes
+
+* A `data_generator` series that returns its times as `Date` objects or date strings, combined with `time_delta` or `offset`, drew nothing in Firefox. Upstream 2.5.x adds the offset with `+`, which joined the date's text and the number (`"Wed Dec 16 2026 ... (AEDT)900000"`); Chromium still parses that, Firefox does not. Generated times are now turned into milliseconds before anything else uses them. Upstream 2.5.1 has the same bug.
+
 ## [2.5.2](https://github.com/darek-margas/apexcharts-card/compare/v2.5.1...v2.5.2) (2026-12-16), this fork
 
 ### Bug Fixes
