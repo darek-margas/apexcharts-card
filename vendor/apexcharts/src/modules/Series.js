@@ -29,6 +29,9 @@ export default class Series {
 
   isSeriesHidden(seriesName) {
     const targetElement = this.getSeriesByName(seriesName)
+    // apexcharts-card: a series that has no element yet (not drawn, or drawn later
+    // than the card's update) is not hidden, instead of a TypeError on null
+    if (!targetElement) return { isHidden: false, realIndex: -1 }
     let realIndex = parseInt(targetElement.getAttribute('data:realIndex'), 10)
     let isHidden = targetElement.classList.contains(
       'apexcharts-series-collapsed'
@@ -53,6 +56,7 @@ export default class Series {
 
   toggleSeries(seriesName) {
     let isSeriesHidden = this.isSeriesHidden(seriesName)
+    if (isSeriesHidden.realIndex < 0) return false
 
     this.ctx.legend.legendHelpers.toggleDataSeries(
       isSeriesHidden.realIndex,
@@ -65,7 +69,7 @@ export default class Series {
   showSeries(seriesName) {
     let isSeriesHidden = this.isSeriesHidden(seriesName)
 
-    if (isSeriesHidden.isHidden) {
+    if (isSeriesHidden.realIndex >= 0 && isSeriesHidden.isHidden) {
       this.ctx.legend.legendHelpers.toggleDataSeries(
         isSeriesHidden.realIndex,
         true
@@ -76,7 +80,7 @@ export default class Series {
   hideSeries(seriesName) {
     let isSeriesHidden = this.isSeriesHidden(seriesName)
 
-    if (!isSeriesHidden.isHidden) {
+    if (isSeriesHidden.realIndex >= 0 && !isSeriesHidden.isHidden) {
       this.ctx.legend.legendHelpers.toggleDataSeries(
         isSeriesHidden.realIndex,
         false

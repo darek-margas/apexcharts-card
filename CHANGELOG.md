@@ -1,3 +1,9 @@
+## [2.5.2](https://github.com/darek-margas/apexcharts-card/compare/v2.5.1...v2.5.2) (2026-12-16), this fork
+
+### Bug Fixes
+
+* Series could stay empty with `TypeError: can't access property "getAttribute", e is null` in the console. 2.5.1's card code asks ApexCharts whether each series is hidden on every update, and the vendored 4.7.0 threw when a series had no element in the chart yet, which aborted the update. Seen on a Solcast card: the actual-power lines drew, the grey forecast areas from a `data_generator` never did. A series without an element now counts as not hidden.
+
 ## [2.5.1](https://github.com/darek-margas/apexcharts-card/compare/v2.2.8...v2.5.1) (2026-12-13), this fork
 
 The card code is now upstream's 2.5.1, merged as a whole instead of cherry-picked: it brings every upstream fix and feature since 2.2.4 (the entries for upstream 2.3.0 to 2.5.1 below, which link to RomRider/apexcharts-card). It still builds against the vendored ApexCharts 4.7.0 (MIT), not 8.x.

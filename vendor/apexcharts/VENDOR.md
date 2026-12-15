@@ -40,6 +40,10 @@ Added in 2.5.1, so that upstream's card code (written against ApexCharts 8.x) ru
 - `src/apexcharts.js`, `update()`: the "options identical to the last ones" check is removed. `updateOptions()` already makes it, stores the options and passes the same object on, so the second check matched whenever the options were not rewritten on the way, and the chart never redrew. That is the case for pie, donut and radialBar series, which are plain numbers: those charts stayed on their no-data text. Tests: `pie`, `donut`, `radialbar`.
 - `types/apexcharts.d.ts`: declares `getState()` and the methods 4.7.0 has but did not declare (`addEventListener`, `removeEventListener`, `isSeriesHidden`), and makes `ApexYAxis`, `PointAnnotations`, `ApexFill` and `ApexLocale` reachable as `ApexCharts.<name>`, the way the card refers to them.
 
+Added in 2.5.2:
+
+- `src/modules/Series.js`, `isSeriesHidden()`: a series with no element in the chart answers "not hidden" instead of throwing on `null`. The card asks about every series on each update; when one had not been drawn yet, the TypeError aborted the update and series still waiting for data (a Solcast forecast from a `data_generator`) never appeared. `toggleSeries()`, `showSeries()` and `hideSeries()` do nothing for such a series.
+
 ## Known differences from 8.x
 
 Upstream's card 2.5.1 release bundles ApexCharts 8.10. Checked by running both builds side by side on the test page (`npm run test:local`, `?right=` the upstream release).
